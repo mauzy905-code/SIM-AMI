@@ -419,7 +419,7 @@
                             </div>
 
                             <div id="standardDashboardGrid" class="grid grid-cols-1 gap-5 xl:grid-cols-12">
-                                <div id="registrationPanelWrap" class="xl:col-span-5">
+                                <div id="registrationPanelWrap" class="hidden xl:col-span-5">
                                     <div class="overflow-hidden rounded-[30px] border border-white/70 bg-white/90 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] backdrop-blur-xl">
                                         <div class="border-b border-emerald-100 bg-[linear-gradient(135deg,_#f0fdfa_0%,_#eff6ff_100%)] px-5 py-5">
                                             <div class="flex items-start justify-between gap-4">
@@ -698,76 +698,88 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div id="statsPanelWrap" class="xl:col-span-7 space-y-5">
+                                <div id="statsPanelWrap" class="xl:col-span-12 space-y-5">
                                     <div class="overflow-hidden rounded-[30px] border border-white/70 bg-white/90 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] backdrop-blur-xl">
                                         <div class="border-b border-emerald-100 bg-[linear-gradient(135deg,_#f0fdfa_0%,_#eff6ff_100%)] px-5 py-5">
                                             <div class="text-xs font-extrabold uppercase tracking-[0.22em] text-blue-700">Status Hari Ini</div>
-                                            <div id="statsSectionTitle" class="mt-1.5 text-xl font-black tracking-tight text-slate-900">Ringkasan Aktivitas Poliklinik</div>
-                                            <div id="statsSectionDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Pantau status antrean Poliklinik dan jumlah pasien yang sudah masuk pada hari ini.</div>
+                                            <div id="statsSectionTitle" class="mt-1.5 text-xl font-black tracking-tight text-slate-900">Ringkasan Antrean Poliklinik</div>
+                                            <div id="statsSectionDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Data antrean Poliklinik hari ini.</div>
                                         </div>
                                         <div class="p-5 md:p-6">
                                             <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
                                                 <div class="rounded-[24px] border border-emerald-100 bg-[linear-gradient(135deg,_#ecfdf5_0%,_#f0fdfa_100%)] p-4 shadow-sm">
                                                     <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">Menunggu</div>
                                                     <div id="statMenunggu" class="mt-2 text-3xl font-black tracking-tight text-emerald-800">-</div>
-                                                    <div id="statMenungguDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Pasien yang belum diproses</div>
+                                                    <div id="statMenungguDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Belum dipanggil</div>
                                                 </div>
                                                 <div class="rounded-[24px] border border-sky-100 bg-[linear-gradient(135deg,_#eff6ff_0%,_#f8fbff_100%)] p-4 shadow-sm">
                                                     <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-700">Terdaftar</div>
                                                     <div id="statTerdaftar" class="mt-2 text-3xl font-black tracking-tight text-blue-800">-</div>
-                                                    <div id="statTerdaftarDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Antrean yang sudah diinput</div>
+                                                    <div id="statTerdaftarDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Sedang dipanggil</div>
                                                 </div>
                                                 <div class="rounded-[24px] border border-slate-200 bg-[linear-gradient(135deg,_#ffffff_0%,_#f8fafc_100%)] p-4 shadow-sm">
                                                     <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500">Total Hari Ini</div>
                                                     <div id="statPasien" class="mt-2 text-3xl font-black tracking-tight text-slate-900">-</div>
-                                                    <div id="statPasienDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Jumlah seluruh pasien hari ini</div>
+                                                    <div id="statPasienDescription" class="mt-1.5 text-sm font-semibold text-slate-500">Semua antrean hari ini</div>
                                                 </div>
                                             </div>
                                             <div id="dashboardQuickHint" class="mt-4 rounded-[24px] border border-emerald-100 bg-emerald-50/70 px-4 py-3.5 text-sm font-semibold text-slate-600">
-                                                Gunakan menu di kiri atas untuk berpindah cepat antara formulir pendaftaran dan rekap data pasien.
+                                                Nomor antrean dibuat di mesin kiosk.
                                             </div>
                                             <div id="queueControlPanel" class="mt-4 rounded-[24px] border border-blue-100 bg-[linear-gradient(135deg,_#eff6ff_0%,_#f8fbff_100%)] p-4 shadow-sm">
                                                 <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                                                     <div>
-                                                        <div id="queueControlEyebrow" class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-700">Kontrol Slide Antrean</div>
-                                                        <div id="queueControlTitle" class="mt-1.5 text-lg font-black tracking-tight text-slate-900">Geser ke nomor berikutnya secara manual</div>
-                                                        <div id="queueControlDescription" class="mt-1 text-sm font-semibold text-slate-500">Setelah registrasi selesai, klik tombol Next agar display berpindah ke antrean terdaftar berikutnya.</div>
+                                                        <div id="queueControlEyebrow" class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-700">Panel Antrean Poliklinik</div>
+                                                        <div id="queueControlTitle" class="mt-1.5 text-lg font-black tracking-tight text-slate-900">Kontrol panggilan antrean</div>
+                                                        <div id="queueControlDescription" class="mt-1 text-sm font-semibold text-slate-500">Perubahan langsung tampil di layar antrean.</div>
                                                     </div>
                                                 </div>
                                                 <div class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-1">
-                                                    <div id="queueFarmasiCard" class="hidden rounded-[22px] border border-emerald-100 bg-white px-4 py-4 shadow-sm">
-                                                        <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">Farmasi</div>
-                                                        <div id="queueCurrentFarmasi" class="mt-2 text-2xl font-black tracking-tight text-emerald-800">-</div>
-                                                        <div id="queueCurrentFarmasiMeta" class="mt-1 text-sm font-semibold text-slate-500">Belum ada antrean terdaftar.</div>
-                                                        <button id="nextFarmasiBtn" type="button" class="mt-4 w-full rounded-2xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_42%,_#047857_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(5,150,105,0.5)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                            Next Farmasi
-                                                        </button>
-                                                    <button id="recallFarmasiBtn" type="button" class="mt-3 w-full rounded-2xl border border-sky-200 bg-[linear-gradient(135deg,_#38bdf8_0%,_#0ea5e9_48%,_#2563eb_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(14,165,233,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                        Panggil Ulang
-                                                    </button>
-                                                    <button id="skipFarmasiBtn" type="button" class="mt-3 w-full rounded-2xl border border-rose-200 bg-[linear-gradient(135deg,_#fb7185_0%,_#f43f5e_48%,_#e11d48_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(244,63,94,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                        Lewati Antrean
-                                                    </button>
+                                                    <div id="queueFarmasiCard" class="hidden rounded-[22px] border border-emerald-100 bg-white p-4 shadow-sm md:p-5">
+                                                        <div class="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center lg:gap-6">
+                                                            <div>
+                                                                <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">Farmasi</div>
+                                                                <div id="queueCurrentFarmasi" class="mt-1 text-3xl font-black tracking-tight text-emerald-800 md:text-4xl">-</div>
+                                                                <div id="queueCurrentFarmasiMeta" class="mt-1 break-words text-sm font-semibold text-slate-500">Belum ada antrean menunggu.</div>
+                                                            </div>
+                                                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                                                <button id="nextFarmasiBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_42%,_#047857_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(5,150,105,0.5)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
+                                                                    Next Farmasi
+                                                                </button>
+                                                                <button id="recallFarmasiBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-sky-200 bg-[linear-gradient(135deg,_#38bdf8_0%,_#0ea5e9_48%,_#2563eb_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(14,165,233,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
+                                                                    Panggil Ulang
+                                                                </button>
+                                                                <button id="skipFarmasiBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-rose-200 bg-[linear-gradient(135deg,_#fb7185_0%,_#f43f5e_48%,_#e11d48_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(244,63,94,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:col-span-2 sm:px-5 sm:text-base lg:col-span-1">
+                                                                    Lewati Antrean
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div id="queuePoliklinikCard" class="rounded-[22px] border border-blue-100 bg-white px-4 py-4 shadow-sm">
-                                                        <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-700">Poliklinik</div>
-                                                        <div id="queueCurrentPoliklinik" class="mt-2 text-2xl font-black tracking-tight text-blue-800">-</div>
-                                                        <div id="queueCurrentPoliklinikMeta" class="mt-1 text-sm font-semibold text-slate-500">Belum ada antrean terdaftar.</div>
-                                                        <button id="nextPoliklinikBtn" type="button" class="mt-4 w-full rounded-2xl bg-[linear-gradient(135deg,_#2563eb_0%,_#1d4ed8_42%,_#1e40af_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(37,99,235,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                            Next Poliklinik
-                                                        </button>
-                                                        <button id="nextPrioritasBtn" type="button" class="mt-3 hidden w-full rounded-2xl border border-amber-200 bg-[linear-gradient(135deg,_#fbbf24_0%,_#f59e0b_55%,_#d97706_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(245,158,11,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                            Next Prioritas
-                                                        </button>
-                                                        <button id="callPrioritasPoliklinikBtn" type="button" class="mt-3 w-full rounded-2xl border border-amber-200 bg-[linear-gradient(135deg,_#fbbf24_0%,_#f59e0b_55%,_#d97706_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(245,158,11,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                            Panggil Prioritas
-                                                        </button>
-                                                    <button id="recallPoliklinikBtn" type="button" class="mt-3 w-full rounded-2xl border border-sky-200 bg-[linear-gradient(135deg,_#38bdf8_0%,_#0ea5e9_48%,_#2563eb_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(14,165,233,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                        Panggil Ulang
-                                                    </button>
-                                                    <button id="skipPoliklinikBtn" type="button" class="mt-3 w-full rounded-2xl border border-rose-200 bg-[linear-gradient(135deg,_#fb7185_0%,_#f43f5e_48%,_#e11d48_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_24px_-12px_rgba(244,63,94,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                                                        Lewati Antrean
-                                                    </button>
+                                                    <div id="queuePoliklinikCard" class="rounded-[22px] border border-blue-100 bg-white p-4 shadow-sm md:p-5">
+                                                        <div class="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center lg:gap-6">
+                                                            <div>
+                                                                <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-700">Poliklinik</div>
+                                                                <div id="queueCurrentPoliklinik" class="mt-1 text-3xl font-black tracking-tight text-blue-800 md:text-4xl">-</div>
+                                                                <div id="queueCurrentPoliklinikMeta" class="mt-1 break-words text-sm font-semibold text-slate-500">Belum ada antrean menunggu.</div>
+                                                            </div>
+                                                            <div class="grid gap-3 sm:grid-cols-2">
+                                                                <button id="nextPrioritasBtn" type="button" class="hidden inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-amber-200 bg-[linear-gradient(135deg,_#fbbf24_0%,_#f59e0b_55%,_#d97706_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(245,158,11,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:col-span-2 sm:px-5 sm:text-base">
+                                                                    Next Prioritas
+                                                                </button>
+                                                                <button id="nextPoliklinikBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl bg-[linear-gradient(135deg,_#2563eb_0%,_#1d4ed8_42%,_#1e40af_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(37,99,235,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
+                                                                    Next Poliklinik
+                                                                </button>
+                                                                <button id="callPrioritasPoliklinikBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-amber-200 bg-[linear-gradient(135deg,_#fbbf24_0%,_#f59e0b_55%,_#d97706_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(245,158,11,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
+                                                                    Panggil Prioritas
+                                                                </button>
+                                                                <button id="recallPoliklinikBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-sky-200 bg-[linear-gradient(135deg,_#38bdf8_0%,_#0ea5e9_48%,_#2563eb_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(14,165,233,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
+                                                                    Panggil Ulang
+                                                                </button>
+                                                                <button id="skipPoliklinikBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-rose-200 bg-[linear-gradient(135deg,_#fb7185_0%,_#f43f5e_48%,_#e11d48_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(244,63,94,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
+                                                                    Lewati Antrean
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -2836,12 +2848,14 @@
 
                                 if (supervisorCommandCenter) supervisorCommandCenter.classList.toggle('hidden', !isSupervisor);
                                 if (standardDashboardGrid) standardDashboardGrid.classList.toggle('hidden', isSupervisor);
-                                if (registrationPanelWrap) registrationPanelWrap.classList.toggle('hidden', isSupervisor);
+                                if (registrationPanelWrap) registrationPanelWrap.classList.add('hidden');
                                 if (statsPanelWrap) statsPanelWrap.classList.toggle('hidden', isSupervisor);
                                 syncSupervisorAutoRefresh();
 
                                 syncRoleMenuVisibility();
-                                menuPendaftaran.textContent = isSupervisor ? 'Dashboard Supervisor' : 'Input Pasien';
+                                menuPendaftaran.textContent = isSupervisor
+                                    ? 'Dashboard Supervisor'
+                                    : (isFarmasi ? 'Kontrol Antrean Farmasi' : (isPendaftaranRole() ? 'Kontrol Antrean' : (isIgd ? 'Input Pasien UGD' : 'Input Pasien')));
                                 menuRekap.textContent = isRme
                                     ? 'Rekap & Riwayat Pasien'
                                     : (isPetugasPoli
@@ -2850,12 +2864,12 @@
                                             ? (isNsForceRekapAll() ? 'Rekap Semua Pasien' : 'Daftar Pasien Nurse Station')
                                             : (isFarmasi ? 'Kontrol Antrean Farmasi' : 'Rekap Pasien')));
                                 updateHistoryDriveAccess();
-                                if (queueControlEyebrow) queueControlEyebrow.textContent = 'Kontrol Slide Antrean';
-                                if (queueControlTitle) queueControlTitle.textContent = 'Geser ke nomor berikutnya secara manual';
-                                if (queueControlDescription) queueControlDescription.textContent = 'Setelah registrasi selesai, klik tombol Next agar display berpindah ke antrean terdaftar berikutnya.';
-                                if (statMenungguDescription) statMenungguDescription.textContent = 'Pasien yang belum diproses';
-                                if (statTerdaftarDescription) statTerdaftarDescription.textContent = 'Antrean yang sudah diinput';
-                                if (statPasienDescription) statPasienDescription.textContent = 'Jumlah seluruh pasien hari ini';
+                                if (queueControlEyebrow) queueControlEyebrow.textContent = 'Panel Antrean Poliklinik';
+                                if (queueControlTitle) queueControlTitle.textContent = 'Kontrol panggilan antrean';
+                                if (queueControlDescription) queueControlDescription.textContent = 'Perubahan langsung tampil di layar antrean.';
+                                if (statMenungguDescription) statMenungguDescription.textContent = 'Belum dipanggil';
+                                if (statTerdaftarDescription) statTerdaftarDescription.textContent = 'Sedang dipanggil';
+                                if (statPasienDescription) statPasienDescription.textContent = 'Semua antrean hari ini';
 
                                 if (isSupervisor) {
                                     supervisorMenuLinks.classList.remove('hidden');
@@ -2942,29 +2956,26 @@
                                     supervisorMenuLinks.classList.add('hidden');
                                     drawerRoleEyebrow.textContent = 'Akses Farmasi';
                                     drawerTitle.textContent = 'Menu Petugas Farmasi';
-                                    drawerDescription.textContent = 'Fokus pada kontrol antrean Farmasi tanpa input data pasien.';
-                                    drawerRoleNote.textContent = 'Petugas Farmasi hanya mengontrol antrean Farmasi. Form input pasien dan rekap pasien tidak ditampilkan pada akun ini.';
+                                    drawerDescription.textContent = 'Kontrol antrean Farmasi.';
+                                    drawerRoleNote.textContent = 'Hanya untuk memanggil dan melewati antrean Farmasi.';
                                     dashboardRolePill.textContent = 'Panel Farmasi';
                                     dashboardTitle.textContent = 'Kontrol Antrean Farmasi';
-                                    dashboardDescription.textContent = 'Panggil nomor antrean Farmasi berikutnya, panggil ulang, atau lewati antrean langsung dari dashboard ini.';
+                                    dashboardDescription.textContent = 'Panggil, panggil ulang, atau lewati antrean Farmasi.';
                                     summaryBox1Label.textContent = 'Unit';
                                     summaryBox1Value.textContent = 'FARMASI';
                                     summaryBox2Label.textContent = 'Akses';
                                     summaryBox2Value.textContent = 'Petugas Farmasi';
                                     summaryBox3Label.textContent = 'Mode';
                                     summaryBox3Value.textContent = 'Kontrol Antrean';
-                                    dashboardQuickHint.textContent = 'Gunakan panel kontrol untuk memanggil nomor Farmasi, panggil ulang pasien, atau melewati antrean tanpa input data pasien.';
+                                    dashboardQuickHint.textContent = 'Nomor antrean dibuat di mesin kiosk.';
                                     registrationSectionEyebrow.textContent = 'Kontrol Farmasi';
                                     registrationSectionTitle.textContent = 'Dashboard Antrean Farmasi';
-                                    registrationSectionDescription.textContent = 'Akun ini hanya digunakan untuk mengontrol nomor antrean Farmasi.';
+                                    registrationSectionDescription.textContent = 'Kontrol antrean Farmasi.';
                                     statsSectionTitle.textContent = 'Ringkasan Antrean Farmasi';
-                                    statsSectionDescription.textContent = 'Pantau antrean Farmasi yang menunggu, sudah terdaftar, dan total antrean hari ini.';
-                                    if (queueControlEyebrow) queueControlEyebrow.textContent = 'Kontrol Antrean Farmasi';
-                                    if (queueControlTitle) queueControlTitle.textContent = 'Panggil, panggil ulang, atau lewati antrean Farmasi';
-                                    if (queueControlDescription) queueControlDescription.textContent = 'Gunakan tombol di bawah untuk mengontrol antrean Farmasi tanpa proses input pasien.';
-                                    if (statMenungguDescription) statMenungguDescription.textContent = 'Antrean Farmasi yang belum dipanggil';
-                                    if (statTerdaftarDescription) statTerdaftarDescription.textContent = 'Antrean Farmasi yang siap diproses';
-                                    if (statPasienDescription) statPasienDescription.textContent = 'Total antrean Farmasi hari ini';
+                                    statsSectionDescription.textContent = 'Data antrean Farmasi hari ini.';
+                                    if (queueControlEyebrow) queueControlEyebrow.textContent = 'Panel Antrean Farmasi';
+                                    if (queueControlTitle) queueControlTitle.textContent = 'Kontrol panggilan antrean Farmasi';
+                                    if (queueControlDescription) queueControlDescription.textContent = 'Perubahan langsung tampil di layar antrean.';
                                 } else if (isIgd) {
                                     supervisorMenuLinks.classList.add('hidden');
                                     drawerRoleEyebrow.textContent = 'Akses UGD';
@@ -3002,24 +3013,24 @@
                                 } else {
                                     supervisorMenuLinks.classList.add('hidden');
                                     drawerRoleEyebrow.textContent = 'SIM-AMI';
-                                    drawerTitle.textContent = 'Menu Petugas Pendaftaran';
-                                    drawerDescription.textContent = 'Navigasi cepat untuk input pasien dan rekap data.';
-                                    drawerRoleNote.textContent = 'Fokus untuk input pasien dan pemantauan antrean loket. Halaman display antrean serta mesin antrean dibuka dari perangkat khusus.';
-                                    dashboardRolePill.textContent = 'Panel Pendaftaran';
-                                    dashboardTitle.textContent = 'Pendaftaran Poliklinik & Rekap';
-                                    dashboardDescription.textContent = 'Kelola registrasi pasien Poliklinik.';
-                                    summaryBox1Label.textContent = 'Workflow';
-                                    summaryBox1Value.textContent = 'Terintegrasi';
+                                    drawerTitle.textContent = 'Menu Petugas Antrean';
+                                    drawerDescription.textContent = 'Kontrol antrean Poliklinik.';
+                                    drawerRoleNote.textContent = 'Layar display dan mesin antrean ada di perangkat terpisah.';
+                                    dashboardRolePill.textContent = 'Panel Petugas Antrean';
+                                    dashboardTitle.textContent = 'Kontrol Antrean Poliklinik';
+                                    dashboardDescription.textContent = 'Panggil, panggil ulang, atau lewati antrean Poliklinik.';
+                                    summaryBox1Label.textContent = 'Unit';
+                                    summaryBox1Value.textContent = 'POLIKLINIK';
                                     summaryBox2Label.textContent = 'Akses';
-                                    summaryBox2Value.textContent = 'Petugas Pendaftaran';
-                                    summaryBox3Label.textContent = 'Backup';
-                                    summaryBox3Value.textContent = 'Excel Ready';
-                                    dashboardQuickHint.textContent = 'Gunakan menu di kiri atas untuk berpindah cepat antara formulir pendaftaran Poliklinik dan rekap data pasien.';
-                                    registrationSectionEyebrow.textContent = 'Pendaftaran Poliklinik';
-                                    registrationSectionTitle.textContent = 'Input Data Pasien Poliklinik';
-                                    registrationSectionDescription.textContent = 'Lengkapi jenis pasien, poli tujuan, nomor antrean Poliklinik, lalu isi identitas pasien dengan cepat.';
-                                    statsSectionTitle.textContent = 'Ringkasan Aktivitas Poliklinik';
-                                    statsSectionDescription.textContent = 'Pantau status antrean Poliklinik dan jumlah pasien yang sudah masuk pada hari ini.';
+                                    summaryBox2Value.textContent = 'Petugas Antrean';
+                                    summaryBox3Label.textContent = 'Mode';
+                                    summaryBox3Value.textContent = 'Kontrol Antrean';
+                                    dashboardQuickHint.textContent = 'Nomor antrean dibuat di mesin kiosk.';
+                                    registrationSectionEyebrow.textContent = 'Kontrol Poliklinik';
+                                    registrationSectionTitle.textContent = 'Kontrol Antrean Poliklinik';
+                                    registrationSectionDescription.textContent = 'Kontrol antrean Poliklinik.';
+                                    statsSectionTitle.textContent = 'Ringkasan Antrean Poliklinik';
+                                    statsSectionDescription.textContent = 'Data antrean Poliklinik hari ini.';
                                     if (printGeneralConsentFromFormBtn) {
                                         printGeneralConsentFromFormBtn.style.display = 'none';
                                         printGeneralConsentFromFormBtn.classList.add('hidden');
@@ -3643,7 +3654,7 @@
                             }
 
                             function canAccessRekapView() {
-                                return !isFarmasiControlRole();
+                                return !isFarmasiControlRole() && !isPendaftaranRole();
                             }
 
                             function canAccessPendaftaranView() {
@@ -6245,11 +6256,15 @@
                                     const btnEl = unit === 'FARMASI' ? nextFarmasiBtn : nextPoliklinikBtn;
                                     const recallBtnEl = unit === 'FARMASI' ? recallFarmasiBtn : recallPoliklinikBtn;
                                     const skipBtnEl = unit === 'FARMASI' ? skipFarmasiBtn : skipPoliklinikBtn;
+                                    if (recallBtnEl) recallBtnEl.textContent = 'Panggil Ulang';
+                                    if (skipBtnEl) skipBtnEl.textContent = 'Lewati Antrean';
+                                    if (unit === 'POLIKLINIK' && nextPrioritasBtn) nextPrioritasBtn.textContent = 'Next Prioritas';
 
                                     if (!current) {
                                         labelEl.textContent = '-';
-                                        metaEl.textContent = 'Belum ada antrean terdaftar.';
+                                        metaEl.textContent = 'Belum ada antrean menunggu.';
                                         btnEl.disabled = true;
+                                        btnEl.textContent = 'Next ' + prefix;
                                         if (recallBtnEl) recallBtnEl.disabled = true;
                                         skipBtnEl.disabled = true;
                                         if (unit === 'POLIKLINIK') {
@@ -6269,7 +6284,7 @@
                                             if (waitingAny > 0) {
                                                 btnEl.disabled = false;
                                                 btnEl.textContent = waitingReguler > 0 ? 'Panggil Poliklinik (A)' : 'Panggil Antrean';
-                                                metaEl.textContent = `Ada ${waitingAny} antrean menunggu. Klik tombol untuk panggil antrean pertama.`;
+                                                metaEl.textContent = `${waitingAny} antrean menunggu.`;
                                             }
 
                                             const priorityWaiting = unitRows.filter((item) =>
@@ -6283,7 +6298,7 @@
                                                 callPrioritasPoliklinikBtn.textContent = `Panggil Prioritas (${priorityWaiting})`;
                                             } else {
                                                 callPrioritasPoliklinikBtn.disabled = true;
-                                                callPrioritasPoliklinikBtn.textContent = isCallingPrioritas ? 'Prioritas Sedang Dipanggil' : (priorityWaiting > 0 ? 'Selesaikan A Lalu Prioritas' : 'Panggil Prioritas');
+                                                callPrioritasPoliklinikBtn.textContent = isCallingPrioritas ? 'Prioritas Dipanggil' : (priorityWaiting > 0 ? 'Selesaikan Antrean Dulu' : 'Panggil Prioritas');
                                             }
                                         } else {
                                             const waitingAny = unitRows.filter((item) =>
@@ -6293,7 +6308,7 @@
                                             if (waitingAny > 0) {
                                                 btnEl.disabled = false;
                                                 btnEl.textContent = 'Panggil Antrean';
-                                                metaEl.textContent = `Ada ${waitingAny} antrean menunggu. Klik tombol untuk panggil antrean pertama.`;
+                                                metaEl.textContent = `${waitingAny} antrean menunggu.`;
                                             }
                                         }
                                         return;
@@ -6301,10 +6316,11 @@
 
                                     const currentNo = current.no_antrian || '-';
                                     const currentLabel = (unit === 'POLIKLINIK' && isPrioritasNoAntrian(currentNo)) ? `${currentNo} (PRIORITAS)` : currentNo;
-                                    const waitingName = current.nama_pasien || 'Siap dipanggil';
-                                    const totalReady = called.length + queued.length;
+                                    const waitingName = current.nama_pasien || '';
+                                    const waitingCount = unitRows.filter((item) => String(item.status || '').toLowerCase() === 'menunggu').length;
+                                    const totalReady = called.length + queued.length + waitingCount;
                                     labelEl.textContent = currentLabel;
-                                    metaEl.textContent = `${waitingName} • Sisa antrean siap slide: ${totalReady}`;
+                                    metaEl.textContent = waitingName ? `${waitingName} • Sisa ${totalReady} antrean.` : `Sisa ${totalReady} antrean.`;
                                     btnEl.disabled = false;
                                     if (recallBtnEl) recallBtnEl.disabled = false;
                                     btnEl.textContent = 'Next ' + prefix;
@@ -6319,7 +6335,7 @@
                                                 nextPrioritasBtn.classList.remove('hidden');
                                                 nextPoliklinikBtn.disabled = true;
                                                 nextPoliklinikBtn.textContent = 'Next Poliklinik';
-                                                metaEl.textContent = `${waitingName} • Gunakan Next Prioritas untuk lanjut B berikutnya.`;
+                                                metaEl.textContent = 'Prioritas aktif • Lanjut lewat Next Prioritas.';
                                             } else {
                                                 nextPrioritasBtn.disabled = true;
                                                 nextPrioritasBtn.classList.add('hidden');
@@ -6337,7 +6353,7 @@
                                             callPrioritasPoliklinikBtn.textContent = `Panggil Prioritas (${priorityWaiting})`;
                                         } else {
                                             callPrioritasPoliklinikBtn.disabled = true;
-                                            callPrioritasPoliklinikBtn.textContent = isCallingPrioritas ? 'Prioritas Sedang Dipanggil' : (priorityWaiting > 0 ? 'Selesaikan A Lalu Prioritas' : 'Panggil Prioritas');
+                                            callPrioritasPoliklinikBtn.textContent = isCallingPrioritas ? 'Prioritas Dipanggil' : (priorityWaiting > 0 ? 'Selesaikan Antrean Dulu' : 'Panggil Prioritas');
                                         }
                                     }
                                 });
@@ -6368,6 +6384,7 @@
 
                             async function callPrioritasPoliklinik(buttonEl) {
                                 const originalText = buttonEl.textContent;
+                                let stateUpdated = false;
                                 buttonEl.disabled = true;
                                 buttonEl.textContent = 'Memproses...';
 
@@ -6396,7 +6413,7 @@
                                         if (isPrioritasNoAntrian(currentCalled.no_antrian)) {
                                             throw new Error('Prioritas sedang dipanggil.');
                                         }
-                                        throw new Error('Selesaikan dulu antrean Poliklinik yang sedang aktif, lalu klik Panggil Prioritas.');
+                                        throw new Error('Selesaikan antrean aktif dulu, lalu panggil prioritas.');
                                     }
 
                                     const { data, error } = await withTimeout(
@@ -6422,7 +6439,7 @@
 
                                     const claimed = await claimQueueAsCalled(target, 'menunggu', 'Aktifkan prioritas');
                                     if (!claimed) {
-                                        throw new Error('Antrean prioritas baru saja diambil loket lain. Silakan klik ulang.');
+                                        throw new Error('Antrean prioritas sudah diambil loket lain. Coba lagi.');
                                     }
                                     appendStaffActivity('panggil_prioritas', {
                                         unit: 'POLIKLINIK',
@@ -6431,6 +6448,7 @@
                                     });
 
                                     await loadQueueControls();
+                                    stateUpdated = true;
                                     await syncRegistrationLockWithCurrentQueue();
                                     await refreshStats();
                                     if (!viewRekap.classList.contains('hidden')) {
@@ -6439,13 +6457,16 @@
                                 } catch (err) {
                                     alert('Gagal memanggil antrean prioritas: ' + (err?.message || String(err)));
                                 } finally {
-                                    buttonEl.disabled = false;
-                                    buttonEl.textContent = originalText;
+                                    if (!stateUpdated) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
                                 }
                             }
 
                             async function slideNextPrioritas(buttonEl) {
                                 const originalText = buttonEl.textContent;
+                                let stateUpdated = false;
                                 buttonEl.disabled = true;
                                 buttonEl.textContent = 'Memproses...';
 
@@ -6470,10 +6491,6 @@
                                     const current = filterActiveRowsByCurrentLoket(active || [])[0] || null;
                                     if (!current || !isPrioritasNoAntrian(current.no_antrian)) {
                                         throw new Error('Tidak ada prioritas yang sedang dipanggil.');
-                                    }
-
-                                    if (!String(current.nama_pasien || '').trim()) {
-                                        throw new Error('Registrasi pasien dulu sebelum Next Prioritas, agar antrean tidak terlewat.');
                                     }
 
                                     const finishRes = await withTimeout(
@@ -6506,7 +6523,7 @@
                                     if (nextRow) {
                                         const claimed = await claimQueueAsCalled(nextRow, 'menunggu', 'Panggil prioritas berikutnya');
                                         if (!claimed) {
-                                            throw new Error('Prioritas berikutnya baru saja diambil loket lain. Silakan klik ulang.');
+                                            throw new Error('Prioritas berikutnya sudah diambil loket lain. Coba lagi.');
                                         }
                                     } else {
                                         const { data: regularData, error: regularError } = await withTimeout(
@@ -6532,12 +6549,13 @@
                                         if (nextRegular) {
                                             const claimed = await claimQueueAsCalled(nextRegular, String(nextRegular.status || '').toLowerCase(), 'Kembali ke antrean A');
                                             if (!claimed) {
-                                                throw new Error('Antrean A berikutnya baru saja diambil loket lain. Silakan klik ulang.');
+                                                throw new Error('Antrean A berikutnya sudah diambil loket lain. Coba lagi.');
                                             }
                                         }
                                     }
 
                                     await loadQueueControls();
+                                    stateUpdated = true;
                                     await syncRegistrationLockWithCurrentQueue();
                                     await refreshStats();
                                     if (!viewRekap.classList.contains('hidden')) {
@@ -6551,13 +6569,16 @@
                                 } catch (err) {
                                     alert('Gagal next prioritas: ' + (err?.message || String(err)));
                                 } finally {
-                                    buttonEl.disabled = false;
-                                    buttonEl.textContent = originalText;
+                                    if (!stateUpdated) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
                                 }
                             }
 
                             async function recallCurrentQueue(unit, buttonEl) {
                                 const originalText = buttonEl.textContent;
+                                let stateUpdated = false;
                                 buttonEl.disabled = true;
                                 buttonEl.textContent = 'Memanggil...';
 
@@ -6601,7 +6622,7 @@
 
                                     if (updateRes?.error) throw new Error(updateRes.error.message);
                                     if (!Array.isArray(updateRes?.data) || updateRes.data.length === 0) {
-                                        throw new Error('Antrean ini baru saja diproses loket lain. Silakan klik ulang.');
+                                        throw new Error('Antrean ini sudah diproses loket lain. Coba lagi.');
                                     }
                                     appendStaffActivity('panggil_ulang_antrean', {
                                         unit,
@@ -6610,6 +6631,7 @@
                                     });
 
                                     await loadQueueControls();
+                                    stateUpdated = true;
                                     await syncRegistrationLockWithCurrentQueue();
                                     await refreshStats();
                                     if (!viewRekap.classList.contains('hidden')) {
@@ -6618,13 +6640,16 @@
                                 } catch (err) {
                                     alert('Gagal panggil ulang antrean: ' + (err?.message || String(err)));
                                 } finally {
-                                    buttonEl.disabled = false;
-                                    buttonEl.textContent = originalText;
+                                    if (!stateUpdated) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
                                 }
                             }
 
                             async function skipCurrentQueue(unit, buttonEl) {
                                 const originalText = buttonEl.textContent;
+                                let stateUpdated = false;
                                 buttonEl.disabled = true;
                                 buttonEl.textContent = 'Memproses...';
 
@@ -6708,7 +6733,7 @@
                                         if (nextPriority) {
                                             const claimed = await claimQueueAsCalled(nextPriority, 'menunggu', 'Panggil prioritas berikutnya');
                                             if (!claimed) {
-                                                throw new Error('Prioritas berikutnya baru saja diambil loket lain. Silakan klik ulang.');
+                                                throw new Error('Prioritas berikutnya sudah diambil loket lain. Coba lagi.');
                                             }
                                         } else {
                                             const { data: regularData, error: regularError } = await withTimeout(
@@ -6733,7 +6758,7 @@
                                             if (nextRegular) {
                                                 const claimed = await claimQueueAsCalled(nextRegular, String(nextRegular.status || '').toLowerCase(), 'Kembali ke antrean A');
                                                 if (!claimed) {
-                                                    throw new Error('Antrean A berikutnya baru saja diambil loket lain. Silakan klik ulang.');
+                                                    throw new Error('Antrean A berikutnya sudah diambil loket lain. Coba lagi.');
                                                 }
                                             }
                                         }
@@ -6765,13 +6790,14 @@
                                             if (nextTarget) {
                                                 const claimed = await claimQueueAsCalled(nextTarget, String(nextTarget.status || '').toLowerCase(), 'Panggil antrean berikutnya');
                                                 if (!claimed) {
-                                                    throw new Error('Antrean berikutnya baru saja diambil loket lain. Silakan klik ulang.');
+                                                    throw new Error('Antrean berikutnya sudah diambil loket lain. Coba lagi.');
                                                 }
                                             }
                                         }
                                     }
 
                                     await loadQueueControls();
+                                    stateUpdated = true;
                                     await syncRegistrationLockWithCurrentQueue();
                                     await refreshStats();
                                     if (!viewRekap.classList.contains('hidden')) {
@@ -6780,13 +6806,16 @@
                                 } catch (err) {
                                     alert('Gagal melewati antrean: ' + (err?.message || String(err)));
                                 } finally {
-                                    buttonEl.disabled = false;
-                                    buttonEl.textContent = originalText;
+                                    if (!stateUpdated) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
                                 }
                             }
 
                             async function slideNextQueue(unit, buttonEl) {
                                 const originalText = buttonEl.textContent;
+                                let stateUpdated = false;
                                 buttonEl.disabled = true;
                                 buttonEl.textContent = 'Memproses...';
 
@@ -6891,9 +6920,6 @@
                                         if (unit === 'POLIKLINIK' && isPrioritasNoAntrian(current.no_antrian)) {
                                             throw new Error('Gunakan tombol Next Prioritas untuk menyelesaikan antrean prioritas.');
                                         }
-                                        if (unit === 'POLIKLINIK' && !String(current.nama_pasien || '').trim()) {
-                                            throw new Error('Registrasi pasien dulu sebelum klik Next, agar antrean tidak terlewat.');
-                                        }
                                         const updateRes = await withTimeout(
                                             supabaseClient
                                                 .from('antrian')
@@ -6907,6 +6933,7 @@
                                         const priorityWaitingAfter = await countPriorityWaiting();
                                         if (unit === 'POLIKLINIK' && priorityWaitingAfter > 0) {
                                             await loadQueueControls();
+                                            stateUpdated = true;
                                             await syncRegistrationLockWithCurrentQueue();
                                             await refreshStats();
                                             if (!viewRekap.classList.contains('hidden')) {
@@ -6919,14 +6946,14 @@
                                     } else {
                                         const priorityWaiting = await countPriorityWaiting();
                                         if (unit === 'POLIKLINIK' && priorityWaiting > 0) {
-                                            throw new Error(`Ada ${priorityWaiting} antrean prioritas menunggu. Panggil prioritas terlebih dahulu.`);
+                                            throw new Error(`Ada ${priorityWaiting} antrean prioritas menunggu. Gunakan Panggil Prioritas.`);
                                         }
 
                                         const queued = await findActive('terdaftar');
                                         if (queued.length > 0) {
                                             const claimed = await claimQueueAsCalled(queued[0], 'terdaftar', 'Panggil antrean berikutnya');
                                             if (!claimed) {
-                                                throw new Error('Antrean terdaftar ini baru saja diproses loket lain. Silakan klik ulang.');
+                                                throw new Error('Antrean terdaftar ini sudah diproses loket lain. Coba lagi.');
                                             }
                                         } else {
                                             const { data: waitingData, error: waitingError } = await withTimeout(
@@ -6956,12 +6983,13 @@
 
                                             const claimed = await claimQueueAsCalled(pick, 'menunggu', 'Panggil antrean pertama');
                                             if (!claimed) {
-                                                throw new Error('Antrean ini baru saja diambil loket lain. Silakan klik ulang.');
+                                                throw new Error('Antrean ini sudah diambil loket lain. Coba lagi.');
                                             }
                                         }
                                     }
 
                                     await loadQueueControls();
+                                    stateUpdated = true;
                                     await syncRegistrationLockWithCurrentQueue();
                                     await refreshStats();
                                     if (!viewRekap.classList.contains('hidden')) {
@@ -6976,8 +7004,10 @@
                                 } catch (err) {
                                     alert('Gagal menjalankan next antrean: ' + (err?.message || String(err)));
                                 } finally {
-                                    buttonEl.disabled = false;
-                                    buttonEl.textContent = originalText;
+                                    if (!stateUpdated) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
                                 }
                             }
 
@@ -8837,7 +8867,7 @@
                                     return;
                                 }
 
-                                if (isFarmasi) {
+                                if (isFarmasi || isPendaftaranRole()) {
                                     const { data: antrianRows } = await supabaseClient
                                         .from('antrian')
                                         .select('status')
@@ -8849,7 +8879,7 @@
                                     (antrianRows || []).forEach((r) => {
                                         const s = String(r.status || '').toLowerCase();
                                         if (s === 'menunggu') counts.menunggu += 1;
-                                        if (s === 'terdaftar') counts.terdaftar += 1;
+                                        if (s === 'dipanggil') counts.terdaftar += 1;
                                         counts.total += 1;
                                     });
 
