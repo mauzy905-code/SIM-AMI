@@ -54,8 +54,8 @@
 | `mesin-antrian.html`               | **Pemilih unit** mesin antrean (gerbang masuk). **TIDAK** memuat kartu SKM — jangan diubah tanpa diminta. Lihat §15.                                 |
 | `mesin-poliklinik.html`            | Mesin antrean unit **POLIKLINIK** (kiosk, 1 layar, portrait 1080×1920). Tombol jalur pertama berlabel **UMUM**. Lihat §15.                          |
 | `mesin-farmasi.html`               | Mesin antrean unit **FARMASI** (kiosk). Lihat §15.                                                                                                 |
-| `assets/js/skm-widget.js`          | **Widget kartu SKM** (kode QR + tombol "Isi SKM"). Konfigurasi dari `window.SIMAMI_SKM` yang di-set inline di halaman mesin.                       |
-| `assets/css/skm-widget.css`        | Style kartu SKM, termasuk varian `.skm-card--compact` (horizontal, hemat tinggi).                                                                  |
+| `assets/js/skm-widget.js`          | **Widget kartu QR** (SKM, Pengaduan, Buku Tamu). Konfigurasi dari `window.SIMAMI_SKM` / `SIMAMI_PENGADUAN` / `SIMAMI_BUKU_TAMU` yang di-set inline di halaman mesin. |
+| `assets/css/skm-widget.css`        | Style kartu QR, varian warna `.skm-card--skm` (ungu), `.skm-card--pengaduan` (amber), `.skm-card--buku-tamu` (teal), dan `.skm-card--compact` (ringkas, QR 184 px). |
 
 ---
 
@@ -468,6 +468,7 @@ window.SIMAMI_PENGADUAN = { mountId: 'pengaduanWidget' };   // sisanya pakai def
 |---|---|---|
 | SKM | `.skm-card--skm` | `#7c3aed` / `#ddd6fe` / `#faf5ff` / `#6d28d9` |
 | Pengaduan | `.skm-card--pengaduan` (default) | `#b45309` / `#fde68a` / `#fffbeb` / `#b45309` |
+| Buku Tamu | `.skm-card--buku-tamu` | `#0f766e` / `#99f6e4` / `#f0fdfa` / `#0f766e` |
 
 - **JANGAN disamakan warnanya.** SKM = ungu, Pengaduan = amber (selaras tombol SKM/Pengaduan di `mesin-antrian.html`).
 - Tombol **solid** (tanpa gradient), shadow tipis; ikon bintang & emoji 📱 sudah dihapus. Kontras teks putih: SKM 5.7:1, Pengaduan 5.02:1.
@@ -534,6 +535,28 @@ Alur aktif: **kiosk ambil nomor (`mesin-antrian.html` → `mesin-poliklinik.html
 **Modul lama yang TIDAK dipakai di mode queue-only (dibiarkan di repo, jangan dihapus tanpa permintaan eksplisit):** form pendaftaran, cetak stiker/wristband/UGD/slip, general consent, triase UGD, assessment UGD, dashboard perawat/dokter/poli, nurse station dashboard, rekap/export, poli doctor settings beserta `assets/js/ugd-assessment.js`, `assets/js/perawat-dashboard.js`, `assets/js/dokter-dashboard.js`, `assets/js/poli-dashboard.js`, `assets/js/nurse-station-dashboard.js`, `assets/js/poli-doctor-settings.js`.
 
 **Verifikasi 2026-12-22:** uji headless panel `index.html` (role `admin_pendaftaran` loket A & `admin_farmasi` loket 1; 1366×768 & 1080×1976) **144/144 lolos** — form tersembunyi, statistik 1:1 dengan `antrian`, Panggil Prioritas/Next Prioritas/Next/Panggil Ulang/Lewati, tiket kiosk `A-003` bisa dipanggil, tanpa alert/console error. Uji suara display (temp copy, file asli tidak disentuh) **34/34 lolos** — announce hanya untuk `dipanggil`, tidak dobel saat poll, berulang saat `waktu_panggil` berubah, status `selesai`/`batal`/`menunggu` diabaikan, isolasi mode `FARMASI`/`POLIKLINIK`/`ALL`, toggle suara OFF/ON. `buildQueueSequence` untuk `A-001`, `B-002`, `F-001` (loket A/B/C/FARMASI_1/FARMASI_2) semua file ada di `assets/sound/**`. `node --check` inline script `index.html` dan 3 halaman kiosk: 0 error. Uji ulang UI 2026-12-22 (14 kasus headless, 1366×768 / 1080×1976 / 768×1024 / 390×844, role `admin_pendaftaran` A & `admin_farmasi` 1): grid tombol kotak sesuai breakpoint, `min-h` 76px, `#nextPrioritasBtn` `display:none` saat nonaktif dan baris penuh saat prioritas aktif, copy baru tampil, tanpa overflow horizontal / console error aplikasi.
+
+### K. Kartu Buku Tamu di kiosk (2026-12-22)
+
+Permintaan direktur: tambah satu QR lagi, **Buku Tamu** — Google Form `https://docs.google.com/forms/d/e/1FAIpQLSd5U7ZO4bfoFEbCC-IzQsm3owXiw6pbiKCOXBz6jYteMUhH8Q/viewform?usp=send_form`.
+
+**Halaman unit (`mesin-poliklinik.html`, `mesin-farmasi.html`):**
+- Kolom kiri kini 4 kartu berbagi rata: `Alur Pengambilan` + `#skmWidget` + `#pengaduanWidget` + `#bukuTamuWidget`.
+- Ketiga kartu QR memakai `layout: 'compact'` (QR box 184 px, gambar tampil 162 px, tombol 56 px) supaya muat 1 layar tanpa scroll. `renderPengaduan()` kini menghormati `cfg.layout` (sebelumnya hardcode `'stack'`).
+- `assets/js/skm-widget.js` menambah `window.SIMAMI_BUKU_TAMU` / `DEFAULT_BUKU_TAMU`; warna teal `.skm-card--buku-tamu` (teks putih di `#0f766e`).
+- `.skm-card--compact` di CSS adalah varian **vertikal ringkas** (QR tengah di atas, judul/deskripsi/tombol di bawah) — deklarasi `display:flex; flex-direction:column` sengaja dipakai karena kelas Tailwind `.flex.flex-col` di mount mengalahkan `display:grid` lama, dan tampilan vertikal terbukti pas di kolom 311 px.
+
+**Halaman pemilih unit (`mesin-antrian.html`):**
+- 3 tombol QR sejajar (`md:grid-cols-3`): SURVEY KEPUASAN (SKM), PENGADUAN & SARAN, BUKU TAMU (teal, `data-link-popup="bukutamu"`). Strip label jadi "Pengisian Survey, Pengaduan, dan Buku Tamu"; teks deskripsi header ikut menyebut buku tamu.
+- `assets/js/link-qr-popup.js` menambah tipe `bukutamu` (judul "Buku Tamu", tombol "Isi Buku Tamu", ikon `✎`); URL di `window.SIMAMI_LINK_POPUP.types.bukutamu`.
+- `assets/css/link-qr-popup.css` hanya komentar header yang berubah (popup memakai gradient teal yang sudah ada).
+
+**Cache-buster:** `skm-widget.js/css` dan `link-qr-popup.js/css` = `?v=20261222-buku-tamu` di halaman terkait.
+
+**Verifikasi 2026-12-22** (Chrome headless via CDP, guard mesin dinetralkan di salinan uji):
+- 1080×1976 poliklinik & farmasi: `scrollHeight - clientHeight = 0`, elemen melewati viewport 0, 3 kartu QR masing-masing 311×420 px, QR box 184 px, tidak ada overflow internal.
+- 1080×1976 `mesin-antrian.html` (dashboard dipaksa tampil): scroll 0, 3 tombol 309×154 px; 1366×768: scroll 0, 3 tombol 397×158 px, popup Buku Tamu 720×631 px.
+- `jsQR` mendekode ketiga QR di kartu unit (gambar tampil 162 px) dan ketiga popup (gambar tampil 260 px) ke URL persis. Tombol kartu & tombol "Buka" popup memanggil `window.open` dengan URL benar; halaman kiosk tidak berpindah; tanpa error console.
 
 ---
 
