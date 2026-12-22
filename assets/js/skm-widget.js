@@ -1,13 +1,14 @@
 /* ==========================================================================
-   SIM-AMI - Kartu tautan ber-QR (Survei Kepuasan Masyarakat + Pengaduan)
+   SIM-AMI - Kartu tautan ber-QR (SKM + Pengaduan + Buku Tamu)
    --------------------------------------------------------------------------
    Menampilkan kartu berisi:
      1. Kode QR  -> tautan resmi (dipindai HP pasien)
      2. Tombol   -> membuka tautan yang sama di tab baru
 
-   Dua kartu didukung:
+   Tiga kartu didukung:
      - `window.SIMAMI_SKM`       -> kartu Survei Kepuasan Masyarakat (default)
      - `window.SIMAMI_PENGADUAN` -> kartu Pengaduan & Saran (opsional)
+     - `window.SIMAMI_BUKU_TAMU` -> kartu Buku Tamu (opsional)
 
    Catatan penting:
    - Halaman tujuan TIDAK BISA dimuat di dalam iframe/overlay karena servernya
@@ -18,11 +19,13 @@
    Pemakaian di halaman mesin:
      <div id="skmWidget"></div>
      <div id="pengaduanWidget"></div>
+     <div id="bukuTamuWidget"></div>
      <script>
        window.SIMAMI_SKM = { perangkatDaerah: 151 };
        window.SIMAMI_PENGADUAN = {};   // boleh kosong, pakai default
+       window.SIMAMI_BUKU_TAMU = {};   // boleh kosong, pakai default
      </script>
-     <script src="assets/js/skm-widget.js?v=20261119-pengaduan"></script>
+     <script src="assets/js/skm-widget.js?v=20261222-buku-tamu"></script>
    ========================================================================== */
 
 (function () {
@@ -38,8 +41,9 @@
         // Resolusi native gambar QR (diperkecil oleh CSS agar tetap tajam).
         qrSize: 200,
         // Tata letak kartu:
-        //   'stack'   -> vertikal (QR di tengah, teks & tombol di bawah)
-        //   'compact' -> horizontal (QR kecil di kiri, teks & tombol di kanan)
+        //   'stack'   -> vertikal penuh (QR 204 px, ada catatan URL)
+        //   'compact' -> vertikal ringkas (QR 184 px, tanpa catatan URL)
+        //                agar 4 kartu di kolom kiri kiosk muat 1 layar
         layout: 'stack',
         enabled: true
     };
@@ -63,11 +67,30 @@
         url: 'https://bit.ly/kanalpengaduanresmiRSUDAMI',
         title: 'Pengaduan & Saran',
         desc: 'Pindai kode QR dengan kamera HP untuk membuka kanal pengaduan resmi RSUD.',
+        descShort: 'Pindai QR atau tekan tombol untuk membuka kanal pengaduan.',
         button: 'Buka Kanal Pengaduan',
+        buttonShort: 'Pengaduan',
         note: 'bit.ly/kanalpengaduanresmiRSUDAMI',
         noteIsUrl: true,
         qrLabel: 'Kode QR pengaduan dan saran',
         qrSize: 200,
+        layout: 'stack',
+        enabled: true
+    };
+
+    var DEFAULT_BUKU_TAMU = {
+        mountId: 'bukuTamuWidget',
+        url: 'https://docs.google.com/forms/d/e/1FAIpQLSd5U7ZO4bfoFEbCC-IzQsm3owXiw6pbiKCOXBz6jYteMUhH8Q/viewform?usp=send_form',
+        title: 'Buku Tamu',
+        desc: 'Pindai kode QR dengan kamera HP untuk membuka formulir buku tamu.',
+        descShort: 'Pindai QR atau tekan tombol untuk mengisi buku tamu.',
+        button: 'Isi Buku Tamu',
+        buttonShort: 'Isi Buku Tamu',
+        note: '',
+        noteIsUrl: false,
+        qrLabel: 'Kode QR buku tamu',
+        qrSize: 200,
+        layout: 'stack',
         enabled: true
     };
 
@@ -156,8 +179,8 @@
     }
 
     // Susun markup kartu. Dua tata letak didukung:
-    //  - 'stack'   : judul, QR (tengah), deskripsi, tombol
-    //  - 'compact' : QR kecil di kiri; judul, deskripsi, tombol di kanan
+    //  - 'stack'   : judul, QR (tengah), deskripsi, tombol, catatan URL
+    //  - 'compact' : QR diperkecil, lalu judul, deskripsi singkat, tombol
     //
     // Selector memakai class (bukan id) karena satu halaman bisa memuat lebih
     // dari satu kartu — id kembar akan membuat `querySelector` salah sasaran.
@@ -259,17 +282,42 @@
 
         render(mount, {
             url: cfg.url,
-            layout: 'stack',
+            layout: cfg.layout === 'compact' ? 'compact' : 'stack',
             qrSize: parseInt(cfg.qrSize, 10) || DEFAULT_PENGADUAN.qrSize,
             title: cfg.title,
             desc: cfg.desc,
+            descShort: cfg.descShort,
             button: cfg.button,
+            buttonShort: cfg.buttonShort,
             note: cfg.note,
             noteIsUrl: cfg.noteIsUrl !== false,
             fallback: 'Kode QR tidak dapat dimuat. Silakan ketik tautan berikut di peramban:',
             qrLabel: cfg.qrLabel,
             variant: 'pengaduan',
             compactBtn: true
+        });
+    }
+
+    function renderBukuTamu(cfg) {
+        var mount = document.getElementById(cfg.mountId);
+        if (!mount) {
+            return; // Halaman ini tidak memakai kartu Buku Tamu.
+        }
+
+        render(mount, {
+            url: cfg.url,
+            layout: cfg.layout === 'compact' ? 'compact' : 'stack',
+            qrSize: parseInt(cfg.qrSize, 10) || DEFAULT_BUKU_TAMU.qrSize,
+            title: cfg.title,
+            desc: cfg.desc,
+            descShort: cfg.descShort,
+            button: cfg.button,
+            buttonShort: cfg.buttonShort,
+            note: cfg.note,
+            noteIsUrl: cfg.noteIsUrl === true,
+            fallback: 'Kode QR tidak dapat dimuat. Silakan ketik tautan berikut di peramban:',
+            qrLabel: cfg.qrLabel,
+            variant: 'buku-tamu'
         });
     }
 
@@ -282,6 +330,11 @@
         var pengaduan = pick(window.SIMAMI_PENGADUAN, DEFAULT_PENGADUAN);
         if (pengaduan.enabled) {
             renderPengaduan(pengaduan);
+        }
+
+        var bukuTamu = pick(window.SIMAMI_BUKU_TAMU, DEFAULT_BUKU_TAMU);
+        if (bukuTamu.enabled) {
+            renderBukuTamu(bukuTamu);
         }
     }
 
