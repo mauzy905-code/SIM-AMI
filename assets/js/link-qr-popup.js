@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SIM-AMI - Popup Tautan QR (Survey Kepuasan Masyarakat & Pengaduan)
+   SIM-AMI - Popup Tautan QR (SKM, Pengaduan & Buku Tamu)
    --------------------------------------------------------------------------
    Komponen generik: satu popup di tengah layar berisi:
      1. Kode QR   -> berisi tautan tujuan (dipindai HP pasien)
@@ -11,12 +11,16 @@
 
      <button data-link-popup="skm">...</button>
      <button data-link-popup="pengaduan">...</button>
+     <button data-link-popup="bukutamu">...</button>
 
    lalu konfigurasi tiap jenis didefinisikan di `window.SIMAMI_LINK_POPUP`:
 
      window.SIMAMI_LINK_POPUP = {
-       skm:       { title: '...', url: 'https://...' },
-       pengaduan: { title: '...', url: 'https://...' }
+       types: {
+         skm:       { url: 'https://...' },
+         pengaduan: { url: 'https://...' },
+         bukutamu:  { url: 'https://...' }
+       }
      };
 
    Catatan penting:
@@ -51,6 +55,14 @@
                 icon: '&#9993;',
                 button: 'Buka Kanal Pengaduan',
                 note: 'Sampaikan pengaduan, saran, atau masukan Anda secara resmi',
+                url: ''
+            },
+            bukutamu: {
+                title: 'Buku Tamu',
+                desc: 'Pindai kode QR dengan kamera HP Anda, atau tekan tombol untuk membuka formulir buku tamu RSUD AMI.',
+                icon: '&#9998;',
+                button: 'Isi Buku Tamu',
+                note: 'Lengkapi data tamu pada formulir resmi RSUD AMI',
                 url: ''
             }
         }
