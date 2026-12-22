@@ -1,15 +1,15 @@
 # PROJECT_CONTEXT - SIM-AMI (Sistem Informasi Manajemen Aji Muhammad Idris)
 
 > Dokumen ini ditulis untuk akun TRAE berikutnya agar langsung bisa onboarding dan melanjutkan perubahan tanpa mempelajari dari nol.
-> Terakhir diperbarui: 2026-10-17
+> Terakhir diperbarui: 2026-12-22
 
 ---
 
 ## 1. Identitas Aplikasi
 - Nama: **SIM-AMI / PENDAFTARAN UGD RSUD AJI MUHAMMAD IDRIS (RSUDAMI MUARA BADAK)**
 - Tipe: Web SPA (Single Page Application) vanilla JS untuk pendaftaran pasien RSUD dan display antrean publik.
-- Skenario utama: **Pendaftaran IGD / Poliklinik (Poli Umum) → Nurse Station (pemeriksaan awal/perawat) → Poli (periksa dokter) → Farmasi (ambil obat)**
-- Skenario lain: Supervisor dashboard, Rekap pasien, Export Excel, Consent (Triase UGD + General Consent), Display antrean ruang tunggu (Nurse Station + Farmasi + Poliklinik).
+- Skenario utama (mode **antrean saja / queue-only**, lihat §15J): **kiosk ambil nomor → petugas loket memanggil lewat `index.html` → `display.html` menampilkan & mengumumkan suara**.
+- Modul lama (form pendaftaran, Nurse Station, Poli/dokter, rekap, consent/triase, assessment) masih ada di repo tetapi **tidak dipakai** di mode queue-only.
 
 ---
 
@@ -34,7 +34,7 @@
 ### File Entry / Master (WAJIB BACA SEBELUM BERUBAH APA PUN)
 | File                               | Isinya                                                                                                                                             |
 |------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `index.html`                       | **App utama SPA**. Berisi: Login, role routing, dashboard pendaftaran, form pasien, rekap, modal poli, barcode template, slip cetak, general consent, triase, inline script ~8250 baris. |
+| `index.html`                       | **App utama SPA**. Mode queue-only (§15J): panel petugas loket = login + 3 kartu statistik + panel "Panel Antrean" (grid tombol kotak: Next / Panggil Prioritas / Next Prioritas / Panggil Ulang / Lewati). Form pendaftaran (#registrationPanelWrap) disembunyikan permanen; markup lama (rekap, cetak, consent, triase) tetap di DOM tapi tidak dipakai. |
 | `display.html`                     | **Display antrean publik ruang tunggu (NURSE_STATION / FARMASI / POLIKLINIK / ALL mode)**. Punya audio engine panggilan + rotasi kartu dokter poli. |
 | `assets/css/print.css`             | Semua rule `@media print` untuk mode cetak (barcode sticker, gelang/tiket UGD, slip nurse station, general consent, triase).                      |
 | `assets/js/utils.js`               | **JANGAN DIUBAH SEENAKNYA**: `computeAgeYears`, `parseLocalDateValue`, `computeDetailedAgeParts`, **`formatDetailedAge` (asli, bukan yang inline!)**, `formatDateSlash`, `formatLocalDateTime`, `escapeHtml`. |
@@ -71,6 +71,13 @@ Role disimpan di localStorage / kolom role Supabase. UI render module hanya untu
 | supervisor / RM / Rekam Medik     | Supervisor dashboard + lihat rekap + export.                                                                       |
 
 > Catatan penting (status 2026-08-07): **Fitur Batal Berobat hanya untuk admin pendaftaran / admin IGD**. Nurse Station dan Poli BELUM diizinkan (hanya bisa melihat antrean batal sebagai filter "sudah batal").
+
+**Petugas loket (mode queue-only, 2026-12-22):**
+| Role ID | Loket (`loket_default`) | Unit | Catatan |
+|---|---|---|---|
+| `admin_pendaftaran` / `admin_igd` | A / B / C | POLIKLINIK | Menu Rekap/Triase/RekapAll disembunyikan; hanya panel kontrol antrean. |
+| `admin_farmasi` / `petugas_farmasi` | 1 / 2 (`FARMASI_1` / `FARMASI_2`) | FARMASI | Hanya kartu kontrol Farmasi. |
+| Role lain | — | — | Tidak diubah. |
 
 ---
 
@@ -318,7 +325,7 @@ Biasanya 90% request user jatuh ke file ini, urut dari yang paling sering:
 
 ## 15. Mesin Antrean (Kiosk) & Survei Kepuasan Masyarakat (SKM)
 
-*(Ditambahkan 2026-10-17; diperbarui 2026-10-19, 2026-10-21 & 2026-11-19 — perapian tata letak kiosk (§15F), popup tautan QR (§15G), kartu Pengaduan & Saran (§15H), dan redesign UI `mesin-antrian.html` (§15I))*
+*(Ditambahkan 2026-10-17; diperbarui 2026-10-19, 2026-10-21, 2026-11-19 & 2026-12-22 — perapian tata letak kiosk (§15F), popup tautan QR (§15G), kartu Pengaduan & Saran (§15H), redesign UI `mesin-antrian.html` (§15I), dan mode antrean saja/queue-only (§15J))*
 
 ### A. Halaman mesin antrean
 Tiga halaman kiosk, semuanya **portrait 1080×1920**, **layar sentuh**, dan wajib **muat dalam 1 layar tanpa scroll** (termasuk tombol utama "Ambil Nomor"):
@@ -485,7 +492,7 @@ Halaman ini sempat dirombak total (netral/putih). **Pemilik proyek menolak versi
 
 | Bagian | Status |
 |---|---|
-| `#machineAuthScreen` (login) | **Versi baru**: panel kiri solid `#065f46` (brand + "Mesin antrean" + 1 kalimat), kanan kartu putih berisi form. Tanpa "Enterprise Login", tanpa 3 kartu fitur, tombol "Masuk". |
+| `#machineAuthScreen` (login) | **Versi baru**: panel kiri gradient header `linear-gradient(135deg,#065f46,#0f766e,#1d4ed8)` (sama dengan header dashboard), kanan kartu putih berisi form. Tanpa "Enterprise Login", tanpa 3 kartu fitur, tombol "Masuk". |
 | `#machineDashboard` (pemilih unit) | **Versi lama persis**: header gradient emerald→biru, kartu FARMASI gradient hijau & POLIKLINIK gradient biru dengan emoji 🏥/🩺 + badge "Touch Here", strip "Pengisian Survey dan Pengaduan", kartu SKM ungu & Pengaduan oranye bergradien. |
 | `#jenisModal` / `#poliModal` | **Versi lama persis**: header gradient, opsi gradient + emoji 🛡️/👤/🧒/🫀/🩺, tombol BATAL/KEMBALI. |
 | Latar body | **Versi lama**: 2 `radial-gradient` hijau/biru + `linear-gradient` `#ecfeff→#eff6ff→#f8fafc`. |
@@ -505,6 +512,28 @@ Halaman ini sempat dirombak total (netral/putih). **Pemilik proyek menolak versi
 | 1366 × 768 (desktop) | 0 | 0 | 768 × 427 | 605 × 264 | 706 × 597 |
 
 Tidak ada error console; modal jenis 672 × 538 terbuka normal. Popup `#linkQrPopup` tetap memakai `assets/css/link-qr-popup.css` (tidak diubah).
+
+### J. Mode antrean saja / queue-only (2026-12-22)
+
+Alur aktif: **kiosk ambil nomor (`mesin-antrian.html` → `mesin-poliklinik.html` / `mesin-farmasi.html`) → baris `antrian` (`status='menunggu'`, tanpa baris `pasien`, `nama_pasien` boleh kosong) → panel petugas di `index.html` memanggil (`status='dipanggil'`, `loket_tujuan`, `dipanggil_oleh`, `waktu_panggil`) → `display.html` menampilkan + bersuara**.
+
+**Perubahan `index.html` (hanya panel petugas):**
+- `#registrationPanelWrap` disembunyikan permanen (markup tetap di DOM); `#statsPanelWrap` `xl:col-span-12` lebar penuh. Header, 3 kartu statistik, dan panel kontrol antrean (Next / Panggil Prioritas / Next Prioritas / Panggil Ulang / Lewati) dipertahankan.
+- Tata letak panel: tiap kartu unit memakai `grid max-w-5xl` — info nomor+meta di kiri (240px, `lg:`), grid tombol kotak di kanan (`min-h-[76px]`, `rounded-2xl`); Poli 2 kolom (`sm:grid-cols-2`), Farmasi 3 kolom di desktop (`sm:grid-cols-2 lg:grid-cols-3`, tombol Lewati span 2 di `sm`), 1 kolom di mobile. `#nextPrioritasBtn` jadi anak pertama grid (baris penuh `sm:col-span-2`), tersembunyi default; kelas `hidden inline-flex` dipakai (JANGAN tambah `sm:inline-flex` — `hidden` harus tetap menang saat nonaktif).
+- Copy guidance dirapikan untuk petugas loket: judul/deskripsi ringkas, meta antrean `N antrean menunggu.` / `Nama • Sisa N antrean.` / `Prioritas aktif • Lanjut lewat Next Prioritas.`, tombol `Selesaikan Antrean Dulu` / `Prioritas Dipanggil`, pesan alert `... sudah diambil loket lain. Coba lagi.` / `... Gunakan Panggil Prioritas.`.
+- Statistik petugas loket dihitung dari `antrian` saja: **Menunggu** = `status='menunggu'`, **Terdaftar** = `status='dipanggil'`, **Total Hari Ini** = semua baris hari ini untuk unit tsb.
+- Guard `nama_pasien` di Next / Next Prioritas dihapus agar tiket kiosk tetap bisa dipanggil.
+- Menu Rekap/Triase/RekapAll disembunyikan untuk petugas loket; label menu menjadi "Kontrol Antrean" / "Kontrol Antrean Farmasi".
+- Tombol tidak tersangkut "Memproses..."/"Memanggil..." (flag `stateUpdated` di 5 handler antrean; `loadQueueControls` me-reset label tiap refresh).
+- Aturan prioritas tetap: jika ada `B-%` menunggu, panggil lewat **Panggil Prioritas** dulu; Next reguler akan memberi alert "Ada X antrean prioritas menunggu...". Next Prioritas menyelesaikan prioritas lalu fallback ke reguler `A-%`.
+- Transisi status dipertahankan: Next menyelesaikan `dipanggil`→`selesai` lalu memanggil `menunggu` berikutnya; Panggil Ulang men-stamp ulang `waktu_panggil`; Lewati → `batal` + auto-promote; Panggil Prioritas memakai `B-%`; Farmasi `F-%`.
+- Payload panggilan tetap lewat `buildQueueCallPayload({status:'dipanggil'})` / `claimQueueAsCalled` (mengisi `loket_tujuan`, `dipanggil_oleh`, `waktu_panggil`) — kontrak yang dibaca `display.html` dan `js/queue-sound.js`.
+
+**Tidak diubah (hash diverifikasi sama):** `display.html`, `mesin-antrian.html`, `mesin-poliklinik.html`, `mesin-farmasi.html`, `assets/js/skm-widget.js`, `assets/css/skm-widget.css`, `assets/js/link-qr-popup.js`, `assets/css/link-qr-popup.css`, `js/queue-sound.js`, `assets/js/queue-loket-utils.js`, `assets/sound/**`.
+
+**Modul lama yang TIDAK dipakai di mode queue-only (dibiarkan di repo, jangan dihapus tanpa permintaan eksplisit):** form pendaftaran, cetak stiker/wristband/UGD/slip, general consent, triase UGD, assessment UGD, dashboard perawat/dokter/poli, nurse station dashboard, rekap/export, poli doctor settings beserta `assets/js/ugd-assessment.js`, `assets/js/perawat-dashboard.js`, `assets/js/dokter-dashboard.js`, `assets/js/poli-dashboard.js`, `assets/js/nurse-station-dashboard.js`, `assets/js/poli-doctor-settings.js`.
+
+**Verifikasi 2026-12-22:** uji headless panel `index.html` (role `admin_pendaftaran` loket A & `admin_farmasi` loket 1; 1366×768 & 1080×1976) **144/144 lolos** — form tersembunyi, statistik 1:1 dengan `antrian`, Panggil Prioritas/Next Prioritas/Next/Panggil Ulang/Lewati, tiket kiosk `A-003` bisa dipanggil, tanpa alert/console error. Uji suara display (temp copy, file asli tidak disentuh) **34/34 lolos** — announce hanya untuk `dipanggil`, tidak dobel saat poll, berulang saat `waktu_panggil` berubah, status `selesai`/`batal`/`menunggu` diabaikan, isolasi mode `FARMASI`/`POLIKLINIK`/`ALL`, toggle suara OFF/ON. `buildQueueSequence` untuk `A-001`, `B-002`, `F-001` (loket A/B/C/FARMASI_1/FARMASI_2) semua file ada di `assets/sound/**`. `node --check` inline script `index.html` dan 3 halaman kiosk: 0 error. Uji ulang UI 2026-12-22 (14 kasus headless, 1366×768 / 1080×1976 / 768×1024 / 390×844, role `admin_pendaftaran` A & `admin_farmasi` 1): grid tombol kotak sesuai breakpoint, `min-h` 76px, `#nextPrioritasBtn` `display:none` saat nonaktif dan baris penuh saat prioritas aktif, copy baru tampil, tanpa overflow horizontal / console error aplikasi.
 
 ---
 
