@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SIM-AMI - Kartu tautan ber-QR (SKM ungu, Pengaduan amber)
+   SIM-AMI - Kartu tautan ber-QR (SKM ungu, Pengaduan amber, Buku Tamu teal)
    File terpisah agar tidak menumpuk di HTML halaman mesin antrean.
    Dipakai oleh: assets/js/skm-widget.js
    ========================================================================== */
@@ -30,6 +30,15 @@
     --soft: #faf5ff;
     --line: #ddd6fe;
     --ink: #6d28d9;
+}
+
+/* Kartu Buku Tamu: teal, beda dari SKM (ungu) dan Pengaduan (amber). */
+.skm-card--buku-tamu {
+    --accent: #0f766e;
+    --accent-hover: #115e59;
+    --soft: #f0fdfa;
+    --line: #99f6e4;
+    --ink: #0f766e;
 }
 
 .skm-card * {
@@ -170,28 +179,29 @@
 }
 
 /* --------------------------------------------------------------------------
-   Varian KOMPAK: QR kecil di kiri, judul + tombol di kanan.
-   Dipakai di kolom sidebar halaman mesin agar hemat tinggi.
+   Varian KOMPAK: QR diperkecil di tengah atas, judul + deskripsi + tombol
+   di bawahnya. Dipakai di kolom sidebar halaman mesin agar 4 kartu
+   (Alur + 3 QR) muat satu layar kiosk tanpa scroll.
    -------------------------------------------------------------------------- */
 .skm-card--compact {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 16px 18px;
     border-radius: 24px;
 }
 
 .skm-card--compact .skm-qr-wrap {
-    margin: 0;
-    justify-content: flex-start;
+    margin: 0 0 12px;
+    justify-content: center;
 }
 
 .skm-card--compact .skm-qr {
-    width: 126px;
-    height: 126px;
-    padding: 8px;
-    border-radius: 16px;
+    width: 184px;
+    height: 184px;
+    padding: 10px;
+    border-radius: 20px;
 }
 
 .skm-card--compact .skm-compact-body {
@@ -209,19 +219,19 @@
 }
 
 .skm-card--compact .skm-desc {
-    margin-top: 5px;
+    margin-top: 6px;
     text-align: left;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.45;
 }
 
 .skm-card--compact .skm-btn {
-    min-height: 50px;
-    margin-top: 10px;
+    min-height: 56px;
+    margin-top: 12px;
     padding: 0 14px;
-    border-radius: 16px;
+    border-radius: 18px;
     gap: 8px;
-    font-size: 14px;
+    font-size: 15px;
     letter-spacing: 0.03em;
 }
 
