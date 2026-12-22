@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="assets/css/skm-widget.css?v=20261119-skm-ungu">
+    <link rel="stylesheet" href="assets/css/skm-widget.css?v=20261222-buku-tamu">
 </head>
 <body class="h-full overflow-hidden antialiased text-slate-900 font-['Inter'] bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_28%),radial-gradient(circle_at_top_right,_rgba(37,99,235,0.18),_transparent_30%),linear-gradient(135deg,_#ecfeff_0%,_#eff6ff_42%,_#f8fafc_100%)]">
     <div class="flex h-full flex-col px-4 py-4 md:px-6 md:py-5">
@@ -75,6 +75,9 @@
 
                         <!-- Kartu Pengaduan & Saran - dirender oleh assets/js/skm-widget.js -->
                         <div id="pengaduanWidget" class="flex flex-1 min-h-0 flex-col justify-center"></div>
+
+                        <!-- Kartu Buku Tamu - dirender oleh assets/js/skm-widget.js -->
+                        <div id="bukuTamuWidget" class="flex flex-1 min-h-0 flex-col justify-center"></div>
                     </section>
 
                     <section class="col-span-8 h-full min-h-0">
@@ -465,17 +468,22 @@
         });
     </script>
 
-    <!-- Kartu Survei Kepuasan Masyarakat (SKM) + Pengaduan & Saran -->
+    <!-- Kartu Survei Kepuasan Masyarakat (SKM) + Pengaduan & Saran + Buku Tamu -->
     <script>
         window.SIMAMI_SKM = {
             perangkatDaerah: 151,          // RSUD Aji Muhammad Idris
-            layout: 'stack'                // QR besar (vertikal) - kolom kiri kini lega
+            layout: 'compact'              // QR kiri, teks & tombol kanan (4 kartu muat 1 layar)
         };
         window.SIMAMI_PENGADUAN = {
-            mountId: 'pengaduanWidget'
+            mountId: 'pengaduanWidget',
+            layout: 'compact'
+        };
+        window.SIMAMI_BUKU_TAMU = {
+            mountId: 'bukuTamuWidget',
+            layout: 'compact'
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script src="assets/js/skm-widget.js?v=20261119-skm-ungu"></script>
+    <script src="assets/js/skm-widget.js?v=20261222-buku-tamu"></script>
 </body>
 </html>
