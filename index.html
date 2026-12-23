@@ -736,21 +736,51 @@
                                                 </div>
                                                 <div class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-1">
                                                     <div id="queueFarmasiCard" class="hidden rounded-[22px] border border-emerald-100 bg-white p-4 shadow-sm md:p-5">
-                                                        <div class="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center lg:gap-6">
+                                                        <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                                                             <div>
                                                                 <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">Farmasi</div>
                                                                 <div id="queueCurrentFarmasi" class="mt-1 text-3xl font-black tracking-tight text-emerald-800 md:text-4xl">-</div>
                                                                 <div id="queueCurrentFarmasiMeta" class="mt-1 break-words text-sm font-semibold text-slate-500">Belum ada antrean menunggu.</div>
                                                             </div>
-                                                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                                                <button id="nextFarmasiBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_42%,_#047857_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(5,150,105,0.5)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
-                                                                    Next Farmasi
-                                                                </button>
-                                                                <button id="recallFarmasiBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-sky-200 bg-[linear-gradient(135deg,_#38bdf8_0%,_#0ea5e9_48%,_#2563eb_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(14,165,233,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:px-5 sm:text-base">
+                                                            <div id="farmasiRoleBadge" class="inline-flex self-start items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-emerald-700">Farmasi 1</div>
+                                                        </div>
+                                                        <div id="farmasiColumnsAlert" class="mt-3 hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
+                                                            Kolom kategori_obat &amp; progres_obat belum tersedia di tabel antrian. Jalankan SQL migrasi Farmasi terlebih dahulu.
+                                                        </div>
+                                                        <div id="farmasi1InputWrap" class="mt-4 hidden rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3 md:p-4">
+                                                            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-700">Input Pasien Farmasi</div>
+                                                            <div class="mt-2 grid gap-2 md:grid-cols-[150px_minmax(0,1fr)_170px_auto] md:items-end">
+                                                                <label class="block text-xs font-bold text-slate-600">Nomor Antrean
+                                                                    <select id="farmasi1TicketSelect" class="mt-1 w-full rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-800"></select>
+                                                                </label>
+                                                                <label class="block text-xs font-bold text-slate-600">Nama Pasien
+                                                                    <input id="farmasi1NamaInput" type="text" placeholder="Nama pasien" autocomplete="off" class="mt-1 w-full rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800">
+                                                                </label>
+                                                                <label class="block text-xs font-bold text-slate-600">Kategori Obat
+                                                                    <select id="farmasi1KategoriSelect" class="mt-1 w-full rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-800">
+                                                                        <option value="NON_RACIKAN">Non Racikan</option>
+                                                                        <option value="RACIKAN">Racikan</option>
+                                                                    </select>
+                                                                </label>
+                                                                <button id="farmasi1SaveBtn" type="button" class="min-h-[44px] rounded-xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_45%,_#047857_100%)] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">Simpan</button>
+                                                            </div>
+                                                            <div id="farmasi1Message" class="mt-2 hidden rounded-xl px-3 py-2 text-xs font-bold"></div>
+                                                        </div>
+                                                        <div id="farmasi1MonitorWrap" class="mt-4">
+                                                            <div id="farmasiListTitle" class="text-xs font-extrabold uppercase tracking-[0.18em] text-slate-500">Daftar &amp; Progres Antrean Farmasi</div>
+                                                            <div id="farmasiQueueList" class="mt-2 space-y-2"></div>
+                                                        </div>
+                                                        <div id="farmasi2ActionWrap" class="mt-4 hidden">
+                                                            <div id="farmasi2ActiveHint" class="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-600">Belum ada pasien dipanggil. Pilih pasien berstatus "Siap Diambil" lalu tekan Panggil.</div>
+                                                            <div class="mt-2 grid gap-2 sm:grid-cols-3">
+                                                                <button id="recallFarmasiBtn" type="button" class="inline-flex min-h-[64px] w-full items-center justify-center rounded-2xl border border-sky-200 bg-[linear-gradient(135deg,_#38bdf8_0%,_#0ea5e9_48%,_#2563eb_100%)] px-4 py-3 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(14,165,233,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50">
                                                                     Panggil Ulang
                                                                 </button>
-                                                                <button id="skipFarmasiBtn" type="button" class="inline-flex min-h-[76px] w-full items-center justify-center rounded-2xl border border-rose-200 bg-[linear-gradient(135deg,_#fb7185_0%,_#f43f5e_48%,_#e11d48_100%)] px-4 py-4 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(244,63,94,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 sm:col-span-2 sm:px-5 sm:text-base lg:col-span-1">
-                                                                    Lewati Antrean
+                                                                <button id="finishFarmasiBtn" type="button" class="inline-flex min-h-[64px] w-full items-center justify-center rounded-2xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_42%,_#047857_100%)] px-4 py-3 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(5,150,105,0.5)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50">
+                                                                    Selesai
+                                                                </button>
+                                                                <button id="skipFarmasiBtn" type="button" class="inline-flex min-h-[64px] w-full items-center justify-center rounded-2xl border border-rose-200 bg-[linear-gradient(135deg,_#fb7185_0%,_#f43f5e_48%,_#e11d48_100%)] px-4 py-3 text-center text-[15px] font-extrabold leading-snug text-white shadow-[0_14px_24px_-12px_rgba(244,63,94,0.45)] transition hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50">
+                                                                    Batalkan
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -1542,9 +1572,22 @@
                             const printWristbandBtn = document.getElementById('printWristbandBtn');
                             const printNurseStationTicketBtn = document.getElementById('printNurseStationTicketBtn');
                             const printGeneralConsentFromFormBtn = document.getElementById('printGeneralConsentFromFormBtn');
-                            const nextFarmasiBtn = document.getElementById('nextFarmasiBtn');
                             const recallFarmasiBtn = document.getElementById('recallFarmasiBtn');
+                            const finishFarmasiBtn = document.getElementById('finishFarmasiBtn');
                             const skipFarmasiBtn = document.getElementById('skipFarmasiBtn');
+                            const farmasiRoleBadge = document.getElementById('farmasiRoleBadge');
+                            const farmasiColumnsAlert = document.getElementById('farmasiColumnsAlert');
+                            const farmasi1InputWrap = document.getElementById('farmasi1InputWrap');
+                            const farmasi1MonitorWrap = document.getElementById('farmasi1MonitorWrap');
+                            const farmasi1TicketSelect = document.getElementById('farmasi1TicketSelect');
+                            const farmasi1NamaInput = document.getElementById('farmasi1NamaInput');
+                            const farmasi1KategoriSelect = document.getElementById('farmasi1KategoriSelect');
+                            const farmasi1SaveBtn = document.getElementById('farmasi1SaveBtn');
+                            const farmasi1Message = document.getElementById('farmasi1Message');
+                            const farmasiListTitle = document.getElementById('farmasiListTitle');
+                            const farmasiQueueList = document.getElementById('farmasiQueueList');
+                            const farmasi2ActionWrap = document.getElementById('farmasi2ActionWrap');
+                            const farmasi2ActiveHint = document.getElementById('farmasi2ActiveHint');
                             const nextPoliklinikBtn = document.getElementById('nextPoliklinikBtn');
                             const recallPoliklinikBtn = document.getElementById('recallPoliklinikBtn');
                             const skipPoliklinikBtn = document.getElementById('skipPoliklinikBtn');
@@ -1643,6 +1686,9 @@
                             let triaseUgdDraftsTableAvailable = true;
                             let queueRoutingColumnsAvailable = true;
                             let queueProcessingColumnsAvailable = true;
+                            let farmasiQueueColumnsAvailable = true;
+                            let farmasiControlRows = [];
+                            let farmasiTicketOptionsSignature = null;
                             let poliExamColumnsAvailable = true;
                             let currentPoliExamVisitId = '';
                             let currentPoliExamNoRm = '';
@@ -2953,20 +2999,21 @@
                                     summaryBox3Value.textContent = 'Admin RME';
                                     dashboardQuickHint.textContent = 'Gunakan menu rekap untuk mencari pasien dan melihat riwayat kunjungan. Link Google Drive hanya dikelola oleh Admin RME.';
                                 } else if (isFarmasi) {
+                                    const isFarmasi2 = getCurrentFarmasiLoket() === 'FARMASI_2';
                                     supervisorMenuLinks.classList.add('hidden');
                                     drawerRoleEyebrow.textContent = 'Akses Farmasi';
                                     drawerTitle.textContent = 'Menu Petugas Farmasi';
-                                    drawerDescription.textContent = 'Kontrol antrean Farmasi.';
-                                    drawerRoleNote.textContent = 'Hanya untuk memanggil dan melewati antrean Farmasi.';
-                                    dashboardRolePill.textContent = 'Panel Farmasi';
+                                    drawerDescription.textContent = isFarmasi2 ? 'Panggil pasien dan kontrol progres antrean Farmasi.' : 'Input nama & kategori obat serta pantau progres antrean Farmasi.';
+                                    drawerRoleNote.textContent = isFarmasi2 ? 'Farmasi 2: panggil pasien Siap Diambil dan ubah progres.' : 'Farmasi 1: input nama pasien, pilih kategori obat, dan ubah progres.';
+                                    dashboardRolePill.textContent = isFarmasi2 ? 'Panel Farmasi 2' : 'Panel Farmasi 1';
                                     dashboardTitle.textContent = 'Kontrol Antrean Farmasi';
-                                    dashboardDescription.textContent = 'Panggil, panggil ulang, atau lewati antrean Farmasi.';
+                                    dashboardDescription.textContent = isFarmasi2 ? 'Panggil pasien Siap Diambil, panggil ulang, selesaikan, atau batalkan panggilan.' : 'Input nama & kategori obat lalu pantau progres antrean Farmasi.';
                                     summaryBox1Label.textContent = 'Unit';
                                     summaryBox1Value.textContent = 'FARMASI';
                                     summaryBox2Label.textContent = 'Akses';
                                     summaryBox2Value.textContent = 'Petugas Farmasi';
                                     summaryBox3Label.textContent = 'Mode';
-                                    summaryBox3Value.textContent = 'Kontrol Antrean';
+                                    summaryBox3Value.textContent = isFarmasi2 ? 'Farmasi 2' : 'Farmasi 1';
                                     dashboardQuickHint.textContent = 'Nomor antrean dibuat di mesin kiosk.';
                                     registrationSectionEyebrow.textContent = 'Kontrol Farmasi';
                                     registrationSectionTitle.textContent = 'Dashboard Antrean Farmasi';
@@ -4109,6 +4156,554 @@
                                 }
                             }
 
+                            async function detectFarmasiQueueColumns() {
+                                try {
+                                    const { error } = await supabaseClient
+                                        .from('antrian')
+                                        .select('kategori_obat,progres_obat')
+                                        .limit(1);
+                                    farmasiQueueColumnsAvailable = !error;
+                                    if (error) {
+                                        console.warn('Kolom farmasi antrean belum siap:', error.message);
+                                    }
+                                } catch (err) {
+                                    farmasiQueueColumnsAvailable = false;
+                                    console.warn('Gagal deteksi kolom farmasi antrean:', err);
+                                }
+                            }
+
+                            function normalizeFarmasiCategory(value) {
+                                const category = String(value || '').trim().toUpperCase();
+                                return category === 'RACIKAN' || category === 'NON_RACIKAN' ? category : '';
+                            }
+
+                            function normalizeFarmasiProgress(value) {
+                                const progress = String(value || '').trim().toUpperCase();
+                                return progress === 'DIPROSES' || progress === 'SIAP' ? progress : 'MENUNGGU';
+                            }
+
+                            function farmasiCategoryLabel(value) {
+                                const category = normalizeFarmasiCategory(value);
+                                if (category === 'RACIKAN') return 'Racikan';
+                                if (category === 'NON_RACIKAN') return 'Non Racikan';
+                                return 'Belum Diinput';
+                            }
+
+                            function farmasiProgressLabel(progress, category) {
+                                const normalizedProgress = normalizeFarmasiProgress(progress);
+                                if (normalizedProgress === 'DIPROSES') {
+                                    return normalizeFarmasiCategory(category) === 'RACIKAN' ? 'Sedang Diracik' : 'Sedang Disiapkan';
+                                }
+                                if (normalizedProgress === 'SIAP') return 'Siap Diambil';
+                                return 'Menunggu';
+                            }
+
+                            function getCurrentFarmasiLoket() {
+                                return getCurrentLoketValue() === 'FARMASI_2' ? 'FARMASI_2' : 'FARMASI_1';
+                            }
+
+                            function isFarmasiWaitingStatus(status) {
+                                return String(status || '').trim().toLowerCase() === 'menunggu';
+                            }
+
+                            function getLatestFarmasiCalledRow(rows) {
+                                return (rows || [])
+                                    .filter((item) => String(item.unit || '').toUpperCase() === 'FARMASI' && String(item.status || '').trim().toLowerCase() === 'dipanggil')
+                                    .sort((a, b) => new Date(b.waktu_panggil || b.created_at || 0).getTime() - new Date(a.waktu_panggil || a.created_at || 0).getTime())[0] || null;
+                            }
+
+                            function setFarmasi1Message(message, tone = 'success') {
+                                if (!farmasi1Message) return;
+                                if (!message) {
+                                    farmasi1Message.classList.add('hidden');
+                                    return;
+                                }
+                                farmasi1Message.textContent = message;
+                                farmasi1Message.className = 'mt-2 rounded-xl px-3 py-2 text-xs font-bold '
+                                    + (tone === 'error'
+                                        ? 'border border-rose-200 bg-rose-50 text-rose-700'
+                                        : 'border border-emerald-200 bg-emerald-50 text-emerald-700');
+                            }
+
+                            function buildFarmasiProgressButton(row, progress, label, activeProgress) {
+                                const isActive = activeProgress === progress;
+                                const baseClass = 'rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2';
+                                const styleClass = isActive
+                                    ? 'border border-emerald-600 bg-emerald-600 text-white'
+                                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100';
+                                return `<button type="button" data-farmasi-action="progress" data-farmasi-id="${escapeHtml(String(row.id || ''))}" data-farmasi-progress="${progress}" class="${baseClass} ${styleClass}" ${isActive ? 'disabled' : ''}>${escapeHtml(label)}</button>`;
+                            }
+
+                            function renderFarmasiControlPanel(rows) {
+                                const farmasiRows = (rows || []).filter((item) => String(item.unit || '').toUpperCase() === 'FARMASI');
+                                farmasiControlRows = farmasiRows;
+                                const loket = getCurrentFarmasiLoket();
+                                const isFarmasi2 = loket === 'FARMASI_2';
+                                const waitingRows = farmasiRows
+                                    .filter((item) => isFarmasiWaitingStatus(item.status))
+                                    .sort((a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime());
+                                const activeCalled = getLatestFarmasiCalledRow(farmasiRows);
+
+                                if (farmasiRoleBadge) {
+                                    farmasiRoleBadge.textContent = isFarmasi2 ? 'Farmasi 2' : 'Farmasi 1';
+                                }
+                                if (farmasiColumnsAlert) {
+                                    farmasiColumnsAlert.classList.toggle('hidden', farmasiQueueColumnsAvailable);
+                                }
+                                if (farmasi1InputWrap) {
+                                    farmasi1InputWrap.classList.toggle('hidden', isFarmasi2 || !farmasiQueueColumnsAvailable);
+                                }
+                                if (farmasi2ActionWrap) {
+                                    farmasi2ActionWrap.classList.toggle('hidden', !isFarmasi2);
+                                }
+                                if (farmasiListTitle) {
+                                    farmasiListTitle.textContent = isFarmasi2
+                                        ? 'Pilih Pasien Siap Diambil untuk Dipanggil'
+                                        : 'Daftar & Progres Antrean Farmasi';
+                                }
+
+                                if (activeCalled) {
+                                    const activeName = String(activeCalled.nama_pasien || '').trim() || 'Tanpa nama';
+                                    const activeCategory = normalizeFarmasiCategory(activeCalled.kategori_obat);
+                                    const activeProgress = normalizeFarmasiProgress(activeCalled.progres_obat);
+                                    queueCurrentFarmasi.textContent = activeCalled.no_antrian || '-';
+                                    queueCurrentFarmasiMeta.textContent = `${activeName} • ${farmasiCategoryLabel(activeCategory)} • ${farmasiProgressLabel(activeProgress, activeCategory)}`;
+                                } else {
+                                    queueCurrentFarmasi.textContent = '-';
+                                    queueCurrentFarmasiMeta.textContent = waitingRows.length > 0
+                                        ? `${waitingRows.length} antrean menunggu.`
+                                        : 'Belum ada antrean menunggu.';
+                                }
+
+                                const hasActiveCall = !!activeCalled;
+                                if (recallFarmasiBtn) recallFarmasiBtn.disabled = !hasActiveCall;
+                                if (finishFarmasiBtn) finishFarmasiBtn.disabled = !hasActiveCall;
+                                if (skipFarmasiBtn) skipFarmasiBtn.disabled = !hasActiveCall;
+                                if (farmasi2ActiveHint) {
+                                    farmasi2ActiveHint.textContent = hasActiveCall
+                                        ? `Sedang dipanggil: ${activeCalled.no_antrian || '-'} • ${String(activeCalled.nama_pasien || '').trim() || 'Tanpa nama'}.`
+                                        : 'Belum ada pasien dipanggil. Pilih pasien berstatus "Siap Diambil" lalu tekan Panggil.';
+                                }
+
+                                if (!farmasiQueueColumnsAvailable) {
+                                    if (farmasi1SaveBtn) farmasi1SaveBtn.disabled = true;
+                                    if (farmasiQueueList) {
+                                        farmasiQueueList.innerHTML = '<div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">Data Farmasi belum dapat ditampilkan. Jalankan SQL migrasi kolom kategori_obat &amp; progres_obat.</div>';
+                                    }
+                                    return;
+                                }
+
+                                if (!isFarmasi2) {
+                                    const unlabelledRows = waitingRows.filter((item) => !normalizeFarmasiCategory(item.kategori_obat) && String(item.status || '').trim().toLowerCase() === 'menunggu');
+                                    const nextSignature = unlabelledRows.map((item) => `${item.id}:${item.no_antrian || ''}`).join('|');
+                                    if (farmasi1TicketSelect && nextSignature !== farmasiTicketOptionsSignature) {
+                                        const previousValue = farmasi1TicketSelect.value;
+                                        farmasiTicketOptionsSignature = nextSignature;
+                                        if (unlabelledRows.length === 0) {
+                                            farmasi1TicketSelect.innerHTML = '<option value="">Tidak ada antrean belum diinput</option>';
+                                        } else {
+                                            farmasi1TicketSelect.innerHTML = unlabelledRows.map((item) => `<option value="${escapeHtml(String(item.id || ''))}">${escapeHtml(String(item.no_antrian || '-'))}</option>`).join('');
+                                            if (unlabelledRows.some((item) => String(item.id) === String(previousValue))) {
+                                                farmasi1TicketSelect.value = previousValue;
+                                            }
+                                        }
+                                        if (unlabelledRows.length === 0) farmasi1TicketSelect.value = '';
+                                    }
+                                    if (farmasi1SaveBtn) {
+                                        farmasi1SaveBtn.disabled = unlabelledRows.length === 0;
+                                    }
+                                }
+
+                                if (!farmasiQueueList) return;
+                                if (waitingRows.length === 0) {
+                                    farmasiQueueList.innerHTML = '<div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-500">Belum ada antrean Farmasi yang menunggu.</div>';
+                                    return;
+                                }
+
+                                farmasiQueueList.innerHTML = waitingRows.map((item) => {
+                                    const category = normalizeFarmasiCategory(item.kategori_obat);
+                                    const progress = normalizeFarmasiProgress(item.progres_obat);
+                                    const name = String(item.nama_pasien || '').trim();
+                                    const statusValue = String(item.status || '').trim().toLowerCase();
+                                    const canEditProgress = category && isFarmasiWaitingStatus(statusValue);
+                                    const progressLabel = farmasiProgressLabel(progress, category);
+                                    const progressBadgeClass = progress === 'SIAP'
+                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                        : (progress === 'DIPROSES' ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-slate-200 bg-slate-100 text-slate-600');
+                                    const progressButtons = canEditProgress
+                                        ? `<div class="flex flex-wrap items-center gap-1.5">
+                                            ${buildFarmasiProgressButton(item, 'MENUNGGU', 'Menunggu', progress)}
+                                            ${buildFarmasiProgressButton(item, 'DIPROSES', 'Proses', progress)}
+                                            ${buildFarmasiProgressButton(item, 'SIAP', 'Siap', progress)}
+                                        </div>`
+                                        : '';
+                                    const callButton = isFarmasi2 && category
+                                        ? `<button type="button" data-farmasi-action="call" data-farmasi-id="${escapeHtml(String(item.id || ''))}" class="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_42%,_#047857_100%)] px-4 py-2 text-sm font-extrabold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40" ${progress === 'SIAP' && statusValue === 'menunggu' ? '' : 'disabled'}>Panggil</button>`
+                                        : '';
+                                    return `<div class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 md:flex-row md:items-center md:justify-between">
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-lg font-black tracking-tight text-slate-900">${escapeHtml(String(item.no_antrian || '-'))}</span>
+                                                <span class="rounded-full border border-emerald-100 bg-white px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">${escapeHtml(farmasiCategoryLabel(category))}</span>
+                                                <span class="rounded-full border px-2.5 py-1 text-[11px] font-extrabold ${progressBadgeClass}">${escapeHtml(progressLabel)}</span>
+                                            </div>
+                                            <div class="mt-1 truncate text-sm font-semibold ${name ? 'text-slate-700' : 'text-slate-400'}">${escapeHtml(name || 'Belum diinput di Farmasi 1')}</div>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 md:justify-end">
+                                            ${progressButtons}
+                                            ${callButton}
+                                        </div>
+                                    </div>`;
+                                }).join('');
+                            }
+
+                            async function saveFarmasiTicketIdentity() {
+                                if (!farmasiQueueColumnsAvailable) {
+                                    setFarmasi1Message('Kolom kategori_obat & progres_obat belum tersedia di tabel antrian.', 'error');
+                                    return;
+                                }
+                                if (getCurrentFarmasiLoket() !== 'FARMASI_1') return;
+                                const ticketId = String(farmasi1TicketSelect?.value || '').trim();
+                                const nama = String(farmasi1NamaInput?.value || '').trim();
+                                const kategori = normalizeFarmasiCategory(farmasi1KategoriSelect?.value);
+                                if (!ticketId) {
+                                    setFarmasi1Message('Pilih nomor antrean yang belum diinput terlebih dahulu.', 'error');
+                                    return;
+                                }
+                                if (!nama) {
+                                    setFarmasi1Message('Nama pasien wajib diisi.', 'error');
+                                    farmasi1NamaInput?.focus();
+                                    return;
+                                }
+                                if (!kategori) {
+                                    setFarmasi1Message('Pilih kategori obat Non Racikan atau Racikan.', 'error');
+                                    return;
+                                }
+                                const target = farmasiControlRows.find((item) => String(item.id) === ticketId) || null;
+                                if (!target || !isFarmasiWaitingStatus(target.status)) {
+                                    setFarmasi1Message('Antrean tidak lagi menunggu. Muat ulang daftar.', 'error');
+                                    await loadQueueControls();
+                                    return;
+                                }
+                                const originalText = farmasi1SaveBtn ? farmasi1SaveBtn.textContent : '';
+                                let saved = false;
+                                if (farmasi1SaveBtn) {
+                                    farmasi1SaveBtn.disabled = true;
+                                    farmasi1SaveBtn.textContent = 'Menyimpan...';
+                                }
+                                try {
+                                    const res = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .update({
+                                                nama_pasien: nama,
+                                                kategori_obat: kategori,
+                                                progres_obat: 'MENUNGGU'
+                                            })
+                                            .eq('id', target.id)
+                                            .eq('status', 'menunggu')
+                                            .select('id'),
+                                        15000,
+                                        'Simpan data Farmasi'
+                                    );
+                                    if (res?.error) throw new Error(res.error.message);
+                                    if (!Array.isArray(res?.data) || res.data.length === 0) {
+                                        throw new Error('Antrean sudah diproses petugas lain. Coba lagi.');
+                                    }
+                                    appendStaffActivity('input_pasien_farmasi', {
+                                        unit: 'FARMASI',
+                                        no_antrian: target.no_antrian || '',
+                                        kategori_obat: kategori
+                                    });
+                                    if (farmasi1NamaInput) farmasi1NamaInput.value = '';
+                                    setFarmasi1Message(`Data antrean ${target.no_antrian || ''} tersimpan.`, 'success');
+                                    saved = true;
+                                    await loadQueueControls();
+                                } catch (err) {
+                                    setFarmasi1Message('Gagal menyimpan: ' + (err?.message || String(err)), 'error');
+                                } finally {
+                                    if (farmasi1SaveBtn) {
+                                        farmasi1SaveBtn.textContent = originalText || 'Simpan';
+                                        if (!saved) farmasi1SaveBtn.disabled = false;
+                                    }
+                                }
+                            }
+
+                            async function updateFarmasiQueueProgress(rowId, nextProgress, buttonEl) {
+                                const progress = String(nextProgress || '').trim().toUpperCase();
+                                if (!['MENUNGGU', 'DIPROSES', 'SIAP'].includes(progress)) return;
+                                if (!farmasiQueueColumnsAvailable) {
+                                    alert('Kolom kategori_obat & progres_obat belum tersedia di tabel antrian.');
+                                    return;
+                                }
+                                const target = farmasiControlRows.find((item) => String(item.id) === String(rowId)) || null;
+                                if (!target) {
+                                    alert('Data antrean tidak ditemukan. Muat ulang halaman.');
+                                    return;
+                                }
+                                if (!isFarmasiWaitingStatus(target.status)) {
+                                    alert('Progres hanya dapat diubah saat status antrean masih menunggu.');
+                                    return;
+                                }
+                                if (!normalizeFarmasiCategory(target.kategori_obat)) {
+                                    alert('Lengkapi nama dan kategori obat di Farmasi 1 terlebih dahulu.');
+                                    return;
+                                }
+                                if (normalizeFarmasiProgress(target.progres_obat) === progress) return;
+                                const originalDisabled = buttonEl ? buttonEl.disabled : false;
+                                if (buttonEl) buttonEl.disabled = true;
+                                try {
+                                    const res = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .update({ progres_obat: progress })
+                                            .eq('id', target.id)
+                                            .eq('status', 'menunggu')
+                                            .select('id'),
+                                        15000,
+                                        'Ubah progres Farmasi'
+                                    );
+                                    if (res?.error) throw new Error(res.error.message);
+                                    if (!Array.isArray(res?.data) || res.data.length === 0) {
+                                        throw new Error('Status antrean sudah berubah. Muat ulang daftar.');
+                                    }
+                                    appendStaffActivity('ubah_progres_farmasi', {
+                                        unit: 'FARMASI',
+                                        no_antrian: target.no_antrian || '',
+                                        status: progress
+                                    });
+                                    await loadQueueControls();
+                                } catch (err) {
+                                    alert('Gagal mengubah progres Farmasi: ' + (err?.message || String(err)));
+                                    if (buttonEl) buttonEl.disabled = originalDisabled;
+                                }
+                            }
+
+                            async function callFarmasiQueueRow(rowId, buttonEl) {
+                                const originalText = buttonEl ? buttonEl.textContent : '';
+                                if (buttonEl) {
+                                    buttonEl.disabled = true;
+                                    buttonEl.textContent = 'Memanggil...';
+                                }
+                                let stateUpdated = false;
+                                try {
+                                    if (!farmasiQueueColumnsAvailable) {
+                                        throw new Error('Kolom kategori_obat & progres_obat belum tersedia di tabel antrian.');
+                                    }
+                                    if (getCurrentFarmasiLoket() !== 'FARMASI_2') {
+                                        throw new Error('Hanya akun Farmasi 2 yang dapat memanggil antrean.');
+                                    }
+                                    const target = farmasiControlRows.find((item) => String(item.id) === String(rowId)) || null;
+                                    if (!target) throw new Error('Data antrean tidak ditemukan. Muat ulang halaman.');
+                                    if (!isFarmasiWaitingStatus(target.status)) throw new Error('Antrean ini sudah tidak menunggu.');
+                                    if (!normalizeFarmasiCategory(target.kategori_obat)) {
+                                        throw new Error('Lengkapi nama dan kategori obat di Farmasi 1 terlebih dahulu.');
+                                    }
+                                    if (normalizeFarmasiProgress(target.progres_obat) !== 'SIAP') {
+                                        throw new Error('Antrean hanya bisa dipanggil setelah berstatus Siap Diambil.');
+                                    }
+
+                                    const { startISO, endISO } = getTodayRangeISO();
+                                    const { data: calledRows, error: calledError } = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .select('id')
+                                            .gte('created_at', startISO)
+                                            .lte('created_at', endISO)
+                                            .eq('unit', 'FARMASI')
+                                            .eq('status', 'dipanggil')
+                                            .order('created_at', { ascending: false })
+                                            .limit(50),
+                                        15000,
+                                        'Cek antrean dipanggil'
+                                    );
+                                    if (calledError) throw new Error(calledError.message);
+                                    const previousIds = (calledRows || [])
+                                        .map((item) => item.id)
+                                        .filter((id) => id && String(id) !== String(target.id));
+                                    if (previousIds.length > 0) {
+                                        const completeRes = await withTimeout(
+                                            supabaseClient
+                                                .from('antrian')
+                                                .update(buildQueueCompletionPayload('selesai'))
+                                                .in('id', previousIds),
+                                            15000,
+                                            'Selesaikan panggilan sebelumnya'
+                                        );
+                                        if (completeRes?.error) throw new Error(completeRes.error.message);
+                                    }
+
+                                    const callPayload = buildQueueCallPayload({ status: 'dipanggil' });
+                                    if (queueRoutingColumnsAvailable) {
+                                        callPayload.loket_tujuan = 'FARMASI_2';
+                                    } else {
+                                        delete callPayload.loket_tujuan;
+                                        delete callPayload.dipanggil_oleh;
+                                        delete callPayload.waktu_panggil;
+                                    }
+                                    const updateRes = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .update(callPayload)
+                                            .eq('id', target.id)
+                                            .eq('status', 'menunggu')
+                                            .select('id'),
+                                        15000,
+                                        'Panggil antrean Farmasi'
+                                    );
+                                    if (updateRes?.error) throw new Error(updateRes.error.message);
+                                    if (!Array.isArray(updateRes?.data) || updateRes.data.length === 0) {
+                                        throw new Error('Antrean sudah diproses petugas lain. Coba lagi.');
+                                    }
+                                    appendStaffActivity('panggil_antrean_farmasi', {
+                                        unit: 'FARMASI',
+                                        no_antrian: target.no_antrian || '',
+                                        status: 'dipanggil',
+                                        kategori_obat: normalizeFarmasiCategory(target.kategori_obat)
+                                    });
+                                    await loadQueueControls();
+                                    stateUpdated = true;
+                                    await refreshStats();
+                                    if (!viewRekap.classList.contains('hidden')) {
+                                        await r_loadPage(r_currentPage);
+                                    }
+                                } catch (err) {
+                                    alert('Gagal memanggil antrean Farmasi: ' + (err?.message || String(err)));
+                                } finally {
+                                    if (!stateUpdated && buttonEl) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
+                                }
+                            }
+
+                            async function recallFarmasiCurrent(buttonEl) {
+                                const originalText = buttonEl.textContent;
+                                let stateUpdated = false;
+                                buttonEl.disabled = true;
+                                buttonEl.textContent = 'Memanggil...';
+                                try {
+                                    if (getCurrentFarmasiLoket() !== 'FARMASI_2') {
+                                        throw new Error('Hanya akun Farmasi 2 yang dapat memanggil ulang antrean.');
+                                    }
+                                    const { startISO, endISO } = getTodayRangeISO();
+                                    const { data, error } = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .select('id,no_antrian,status,loket_tujuan')
+                                            .gte('created_at', startISO)
+                                            .lte('created_at', endISO)
+                                            .eq('unit', 'FARMASI')
+                                            .eq('status', 'dipanggil')
+                                            .order('created_at', { ascending: false })
+                                            .limit(25),
+                                        15000,
+                                        'Muat antrean Farmasi yang dipanggil'
+                                    );
+                                    if (error) throw new Error(error.message);
+                                    const current = (data || [])[0] || null;
+                                    if (!current) throw new Error('Tidak ada antrean Farmasi yang bisa dipanggil ulang.');
+                                    const payload = buildQueueCallPayload({ status: 'dipanggil' });
+                                    if (queueRoutingColumnsAvailable) {
+                                        payload.loket_tujuan = 'FARMASI_2';
+                                    } else {
+                                        delete payload.loket_tujuan;
+                                        delete payload.dipanggil_oleh;
+                                        delete payload.waktu_panggil;
+                                    }
+                                    const updateRes = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .update(payload)
+                                            .eq('id', current.id)
+                                            .eq('status', 'dipanggil')
+                                            .select('id'),
+                                        15000,
+                                        'Panggil ulang antrean Farmasi'
+                                    );
+                                    if (updateRes?.error) throw new Error(updateRes.error.message);
+                                    if (!Array.isArray(updateRes?.data) || updateRes.data.length === 0) {
+                                        throw new Error('Antrean ini sudah diproses petugas lain. Coba lagi.');
+                                    }
+                                    appendStaffActivity('panggil_ulang_antrean', {
+                                        unit: 'FARMASI',
+                                        no_antrian: current.no_antrian || '',
+                                        status: 'dipanggil'
+                                    });
+                                    await loadQueueControls();
+                                    stateUpdated = true;
+                                    await refreshStats();
+                                    if (!viewRekap.classList.contains('hidden')) {
+                                        await r_loadPage(r_currentPage);
+                                    }
+                                } catch (err) {
+                                    alert('Gagal panggil ulang antrean Farmasi: ' + (err?.message || String(err)));
+                                } finally {
+                                    if (!stateUpdated) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
+                                }
+                            }
+
+                            async function completeFarmasiCalledRows(status, buttonEl) {
+                                const originalText = buttonEl.textContent;
+                                let stateUpdated = false;
+                                buttonEl.disabled = true;
+                                buttonEl.textContent = 'Memproses...';
+                                try {
+                                    if (getCurrentFarmasiLoket() !== 'FARMASI_2') {
+                                        throw new Error('Hanya akun Farmasi 2 yang dapat mengubah panggilan antrean.');
+                                    }
+                                    const { startISO, endISO } = getTodayRangeISO();
+                                    const { data, error } = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .select('id,no_antrian')
+                                            .gte('created_at', startISO)
+                                            .lte('created_at', endISO)
+                                            .eq('unit', 'FARMASI')
+                                            .eq('status', 'dipanggil')
+                                            .order('created_at', { ascending: false })
+                                            .limit(25),
+                                        15000,
+                                        'Muat antrean Farmasi yang dipanggil'
+                                    );
+                                    if (error) throw new Error(error.message);
+                                    const calledRows = data || [];
+                                    if (calledRows.length === 0) {
+                                        throw new Error('Tidak ada antrean Farmasi yang sedang dipanggil.');
+                                    }
+                                    const updateRes = await withTimeout(
+                                        supabaseClient
+                                            .from('antrian')
+                                            .update(buildQueueCompletionPayload(status))
+                                            .in('id', calledRows.map((item) => item.id)),
+                                        15000,
+                                        status === 'selesai' ? 'Selesaikan antrean Farmasi' : 'Batalkan antrean Farmasi'
+                                    );
+                                    if (updateRes?.error) throw new Error(updateRes.error.message);
+                                    appendStaffActivity(status === 'selesai' ? 'selesaikan_antrean' : 'lewati_antrean', {
+                                        unit: 'FARMASI',
+                                        no_antrian: calledRows[0]?.no_antrian || '',
+                                        status
+                                    });
+                                    await loadQueueControls();
+                                    stateUpdated = true;
+                                    await refreshStats();
+                                    if (!viewRekap.classList.contains('hidden')) {
+                                        await r_loadPage(r_currentPage);
+                                    }
+                                } catch (err) {
+                                    alert('Gagal memproses antrean Farmasi: ' + (err?.message || String(err)));
+                                } finally {
+                                    if (!stateUpdated) {
+                                        buttonEl.disabled = false;
+                                        buttonEl.textContent = originalText;
+                                    }
+                                }
+                            }
+
                             async function loadAdminProfile(session) {
                                 const user = session?.user || null;
                                 const fallbackProfile = {
@@ -4445,6 +5040,7 @@
                                     await ensureStaffIdentity();
                                     await detectQueueRoutingColumns();
                                     await detectQueueProcessingColumns();
+                                    await detectFarmasiQueueColumns();
                                     await detectPoliExamColumns();
                                     await detectAlamatColumn();
                                     await detectTeleponColumn();
@@ -6215,19 +6811,31 @@
                                 }
 
                                 const { startISO, endISO } = getTodayRangeISO();
+                                const selectColumns = 'id,no_antrian,unit,status,nama_pasien,jenis_pasien,poli_tujuan,loket_tujuan,created_at'
+                                    + (queueRoutingColumnsAvailable ? ',waktu_panggil' : '')
+                                    + (farmasiQueueColumnsAvailable ? ',kategori_obat,progres_obat' : '');
                                 const { data, error } = await supabaseClient
                                     .from('antrian')
-                                    .select('id,no_antrian,unit,status,nama_pasien,jenis_pasien,poli_tujuan,loket_tujuan,created_at')
+                                    .select(selectColumns)
                                     .gte('created_at', startISO)
                                     .lte('created_at', endISO)
                                     .order('created_at', { ascending: true });
 
                                 if (error) {
-                                    queueCurrentFarmasi.textContent = '-';
-                                    queueCurrentFarmasiMeta.textContent = 'Gagal memuat kontrol antrean.';
-                                    nextFarmasiBtn.disabled = true;
-                                    if (recallFarmasiBtn) recallFarmasiBtn.disabled = true;
-                                    skipFarmasiBtn.disabled = true;
+                                    if (isFarmasiControlRole()) {
+                                        farmasiControlRows = [];
+                                        farmasiTicketOptionsSignature = null;
+                                        queueCurrentFarmasi.textContent = '-';
+                                        queueCurrentFarmasiMeta.textContent = 'Gagal memuat kontrol antrean.';
+                                        if (recallFarmasiBtn) recallFarmasiBtn.disabled = true;
+                                        if (finishFarmasiBtn) finishFarmasiBtn.disabled = true;
+                                        if (skipFarmasiBtn) skipFarmasiBtn.disabled = true;
+                                        if (farmasi1SaveBtn) farmasi1SaveBtn.disabled = true;
+                                        if (farmasiQueueList) {
+                                            farmasiQueueList.innerHTML = '<div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">Gagal memuat antrean Farmasi.</div>';
+                                        }
+                                        return;
+                                    }
                                     queueCurrentPoliklinik.textContent = '-';
                                     queueCurrentPoliklinikMeta.textContent = 'Gagal memuat kontrol antrean.';
                                     nextPoliklinikBtn.disabled = true;
@@ -6242,7 +6850,11 @@
                                 }
 
                                 const rows = data || [];
-                                const queueUnits = isFarmasiControlRole() ? ['FARMASI'] : ['POLIKLINIK'];
+                                if (isFarmasiControlRole()) {
+                                    renderFarmasiControlPanel(rows);
+                                    return;
+                                }
+                                const queueUnits = ['POLIKLINIK'];
                                 queueUnits.forEach((unit) => {
                                     const allUnitRows = rows.filter((item) => item.unit === unit);
                                     const unitRows = filterClaimableRowsByCurrentLoket(allUnitRows);
@@ -6251,11 +6863,11 @@
                                     const queued = unitRows.filter((item) => String(item.status || '').toLowerCase() === 'terdaftar');
                                     const current = called[0] || queued[0] || null;
                                     const prefix = queueControlPrefix(unit);
-                                    const labelEl = unit === 'FARMASI' ? queueCurrentFarmasi : queueCurrentPoliklinik;
-                                    const metaEl = unit === 'FARMASI' ? queueCurrentFarmasiMeta : queueCurrentPoliklinikMeta;
-                                    const btnEl = unit === 'FARMASI' ? nextFarmasiBtn : nextPoliklinikBtn;
-                                    const recallBtnEl = unit === 'FARMASI' ? recallFarmasiBtn : recallPoliklinikBtn;
-                                    const skipBtnEl = unit === 'FARMASI' ? skipFarmasiBtn : skipPoliklinikBtn;
+                                    const labelEl = queueCurrentPoliklinik;
+                                    const metaEl = queueCurrentPoliklinikMeta;
+                                    const btnEl = nextPoliklinikBtn;
+                                    const recallBtnEl = recallPoliklinikBtn;
+                                    const skipBtnEl = skipPoliklinikBtn;
                                     if (recallBtnEl) recallBtnEl.textContent = 'Panggil Ulang';
                                     if (skipBtnEl) skipBtnEl.textContent = 'Lewati Antrean';
                                     if (unit === 'POLIKLINIK' && nextPrioritasBtn) nextPrioritasBtn.textContent = 'Next Prioritas';
@@ -7125,14 +7737,39 @@
                                 recallPoliklinikBtn.addEventListener('click', async () => recallCurrentQueue('POLIKLINIK', recallPoliklinikBtn));
                             }
                             skipPoliklinikBtn.addEventListener('click', async () => skipCurrentQueue('POLIKLINIK', skipPoliklinikBtn));
-                            if (nextFarmasiBtn) {
-                                nextFarmasiBtn.addEventListener('click', async () => slideNextQueue('FARMASI', nextFarmasiBtn));
+                            if (farmasi1SaveBtn) {
+                                farmasi1SaveBtn.addEventListener('click', async () => saveFarmasiTicketIdentity());
+                            }
+                            if (farmasi1TicketSelect) {
+                                farmasi1TicketSelect.addEventListener('change', function() {
+                                    const selectedRow = farmasiControlRows.find((item) => String(item.id) === String(farmasi1TicketSelect.value)) || null;
+                                    if (farmasi1NamaInput) {
+                                        farmasi1NamaInput.value = String(selectedRow?.nama_pasien || '').trim();
+                                    }
+                                });
+                            }
+                            if (farmasiQueueList) {
+                                farmasiQueueList.addEventListener('click', async function(event) {
+                                    const trigger = event.target.closest('button[data-farmasi-action]');
+                                    if (!trigger || trigger.disabled) return;
+                                    const action = String(trigger.dataset.farmasiAction || '');
+                                    const rowId = String(trigger.dataset.farmasiId || '');
+                                    if (!rowId) return;
+                                    if (action === 'progress') {
+                                        await updateFarmasiQueueProgress(rowId, trigger.dataset.farmasiProgress, trigger);
+                                    } else if (action === 'call') {
+                                        await callFarmasiQueueRow(rowId, trigger);
+                                    }
+                                });
                             }
                             if (recallFarmasiBtn) {
-                                recallFarmasiBtn.addEventListener('click', async () => recallCurrentQueue('FARMASI', recallFarmasiBtn));
+                                recallFarmasiBtn.addEventListener('click', async () => recallFarmasiCurrent(recallFarmasiBtn));
+                            }
+                            if (finishFarmasiBtn) {
+                                finishFarmasiBtn.addEventListener('click', async () => completeFarmasiCalledRows('selesai', finishFarmasiBtn));
                             }
                             if (skipFarmasiBtn) {
-                                skipFarmasiBtn.addEventListener('click', async () => skipCurrentQueue('FARMASI', skipFarmasiBtn));
+                                skipFarmasiBtn.addEventListener('click', async () => completeFarmasiCalledRows('batal', skipFarmasiBtn));
                             }
                             if (nextPrioritasBtn) {
                                 nextPrioritasBtn.addEventListener('click', async () => slideNextPrioritas(nextPrioritasBtn));
@@ -10270,6 +10907,7 @@
                                     await ensureStaffIdentity();
                                     await detectQueueRoutingColumns();
                                     await detectQueueProcessingColumns();
+                                    await detectFarmasiQueueColumns();
                                     await detectPoliExamColumns();
                                     await detectAlamatColumn();
                                     await detectTeleponColumn();
