@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT - SIM-AMI (Sistem Informasi Manajemen Aji Muhammad Idris)
 
 > Dokumen ini ditulis untuk akun TRAE berikutnya agar langsung bisa onboarding dan melanjutkan perubahan tanpa mempelajari dari nol.
-> Terakhir diperbarui: 2026-12-22
+> Terakhir diperbarui: 2026-12-23
 
 ---
 
@@ -325,7 +325,7 @@ Biasanya 90% request user jatuh ke file ini, urut dari yang paling sering:
 
 ## 15. Mesin Antrean (Kiosk) & Survei Kepuasan Masyarakat (SKM)
 
-*(Ditambahkan 2026-10-17; diperbarui 2026-10-19, 2026-10-21, 2026-11-19 & 2026-12-22 — perapian tata letak kiosk (§15F), popup tautan QR (§15G), kartu Pengaduan & Saran (§15H), redesign UI `mesin-antrian.html` (§15I), dan mode antrean saja/queue-only (§15J))*
+*(Ditambahkan 2026-10-17; diperbarui 2026-10-19, 2026-10-21, 2026-11-19, 2026-12-22 & 2026-12-23 — perapian tata letak kiosk (§15F), popup tautan QR (§15G), kartu Pengaduan & Saran (§15H), redesign UI `mesin-antrian.html` (§15I), mode antrean saja/queue-only (§15J), dan redesign Farmasi 1/2 + display 4 kolom (§15L))*
 
 ### A. Halaman mesin antrean
 Tiga halaman kiosk, semuanya **portrait 1080×1920**, **layar sentuh**, dan wajib **muat dalam 1 layar tanpa scroll** (termasuk tombol utama "Ambil Nomor"):
@@ -557,6 +557,45 @@ Permintaan direktur: tambah satu QR lagi, **Buku Tamu** — Google Form `https:/
 - 1080×1976 poliklinik & farmasi: `scrollHeight - clientHeight = 0`, elemen melewati viewport 0, 3 kartu QR masing-masing 311×420 px, QR box 184 px, tidak ada overflow internal.
 - 1080×1976 `mesin-antrian.html` (dashboard dipaksa tampil): scroll 0, 3 tombol 309×154 px; 1366×768: scroll 0, 3 tombol 397×158 px, popup Buku Tamu 720×631 px.
 - `jsQR` mendekode ketiga QR di kartu unit (gambar tampil 162 px) dan ketiga popup (gambar tampil 260 px) ke URL persis. Tombol kartu & tombol "Buka" popup memanggil `window.open` dengan URL benar; halaman kiosk tidak berpindah; tanpa error console.
+
+### L. Redesign Farmasi: Farmasi 1/2, progres obat, display 4 kolom (2026-12-23)
+
+**Migrasi DB (WAJIB dijalankan di Supabase sebelum dipakai; kode mendeteksi kolom hilang dan menampilkan peringatan tanpa error):**
+
+```sql
+alter table public.antrian
+  add column if not exists kategori_obat text,
+  add column if not exists progres_obat text;
+```
+
+Nilai: `kategori_obat` = `RACIKAN` / `NON_RACIKAN`; `progres_obat` = `MENUNGGU` / `DIPROSES` / `SIAP`. Status antrean tetap `menunggu` → `dipanggil` → `selesai` / `batal`.
+
+**Akun & peran (tanpa role/skema baru — dibedakan dari `loket_default`):**
+- `FARMASI_1` = **Farmasi 1**: pilih tiket belum berlabel, isi nama pasien (`nama_pasien`) + kategori (`Non Racikan` / `Racikan`), simpan; pantau daftar; ubah progres; **tidak ada tombol Panggil** (`#farmasi2ActionWrap` disembunyikan; handler panggil tetap menolak lewat guard `Hanya akun Farmasi 2`).
+- `FARMASI_2` = **Farmasi 2**: panggil pasien manual (tidak FIFO) lewat tombol **Panggil** per baris — aktif hanya jika `progres_obat = SIAP` dan status `menunggu`; juga bisa mengubah progres; tombol **Panggil Ulang**, **Selesai**, **Batalkan** (menggantikan label lama).
+- Progres hanya bisa diubah selama status antrean `menunggu` (`.eq('status','menunggu')` di update); baris `terdaftar` legacy tidak bisa diedit/dipanggil dari panel Farmasi (display tetap menganggap `terdaftar` sebagai antrean aktif).
+- Label progres: `MENUNGGU` → "Menunggu"; `DIPROSES` + `RACIKAN` → "Sedang Diracik"; `DIPROSES` + `NON_RACIKAN` → "Sedang Disiapkan"; `SIAP` → "Siap Diambil".
+- **Satu panggilan aktif total**: `callFarmasiQueueRow()` menyelesaikan semua baris FARMASI lain berstatus `dipanggil` hari ini ke `selesai` sebelum menandai baris target `dipanggil` (`loket_tujuan='FARMASI_2'`, `waktu_panggil` distamp lewat `buildQueueCallPayload`).
+
+**Display `display.html` (mode FARMASI & ALL):**
+- Empat kolom: **MENUNGGU | OBAT NON RACIKAN | OBAT RACIKAN | SIAP** (`getFarmasiDisplayColumns` + `renderFarmasiDisplayColumns`). Pemetaan: `progres_obat=MENUNGGU` → MENUNGGU; `DIPROSES` + `NON_RACIKAN` → OBAT NON RACIKAN (sub-label "Sedang Disiapkan"); `DIPROSES` + `RACIKAN` → OBAT RACIKAN (sub-label "Sedang Diracik"); `SIAP` → SIAP (sub-label "Siap Diambil").
+- Baris `status=dipanggil` (berlabel) ditempel di **atas kolom SIAP** dengan highlight hijau muda (class `farmasi-called-card`, label "Dipanggil"); baris SIAP non-called di bawahnya. Kartu hanya menampilkan nomor + label status; **nama pasien tidak ditampilkan**.
+- Baris tanpa `kategori_obat` (belum diinput) disembunyikan dari display.
+- Maksimal **8** nomor antrean per kolom; sisa berotasi otomatis tiap 10 detik memakai bucket waktu deterministik (`Math.floor(Date.now()/10000) % waiting.length`). Di kolom SIAP, baris called diprioritaskan lalu sisa slot diisi baris SIAP aktif yang berotasi. Konstanta `FARMASI_DISPLAY_MAX_WAITING = 8`, `FARMASI_DISPLAY_ROTATION_MS = 10000`.
+- Tema terang khusus Farmasi (`.farmasi-light` + `body.farmasi-mode`): latar gradasi biru muda → putih, kartu kolom putih dengan border biru muda dan teks biru tua, highlight called hijau muda. Berlaku di mode fokus FARMASI dan blok Farmasi mode ALL; blok Poliklinik/Nurse Station tidak diubah.
+- Header utama ringkas: teks "SIM-AMI" dan "Display Antrean" dihapus; tetap ada nama RSUD, tanggal/jam (`#displayDateTime`), status sinkron, tombol suara, sesi, dan logout. Header kolom juga ringkas.
+- Mode fokus FARMASI membuat `#focusedCurrentPanel` lebar penuh (`lg:w-full`) bertema terang, mengisi tinggi layar dari bawah header sampai bawah viewport tanpa scroll/terpotong (`body.farmasi-mode #displayAppShell:not(.hidden)` dikunci `height:100vh; overflow:hidden`, `#focusedDisplay` `flex-1 min-h-0`, `#focusedCurrentPanel` `height:100%`, `#focusedFarmasiDual` flex column `height:100%`, grid & kolom `flex-1 min-h-0`, kartu menyesuaikan tinggi tersedia, maksimal 8 kartu muat), judul "FARMASI" di atas kolom dihapus dan padding panel dibuat tipis (`p-2 md:p-3`) agar kolom lebih lebar/tinggi, serta menyembunyikan `#focusedNextPanel`.
+- ID daftar kolom: mode ALL `farmasiMenungguList`, `farmasiNonRacikanList`, `farmasiRacikanList`, `farmasiSiapList`; mode fokus `focusedFarmasiMenungguList`, `focusedFarmasiNonRacikanList`, `focusedFarmasiRacikanList`, `focusedFarmasiSiapList`.
+- Jika kolom DB belum ada: query utama gagal → fallback select tanpa `kategori_obat,progres_obat` (`farmasiQueueColumnsAvailable=false`), keempat kolom Farmasi kosong ("Belum ada antrean."). Panel `index.html` menampilkan alert migrasi dan menyembunyikan input/tombol panggil.
+
+**Suara & isolasi unit (JANGAN diubah tanpa cek ulang):**
+- Farmasi memanggil `announceFarmasi` dengan `loketTujuan = ''`; fallback text `Perhatian. Nomor antrean Farmasi ${spokenCode}.` — **tanpa menyebut loket**. `js/queue-sound.js` dan `assets/sound/**` tidak diubah; `buildQueueSequence` hanya menambah token "Menuju Loket" jika `loketTujuan` truthy.
+- `announceNewCalls` memakai key terisolasi: `prefix + 'FARMASI:CALL'` untuk Farmasi, `prefix + 'POLIKLINIK:A/B/C'` untuk Poliklinik, `prefix + 'NURSE_STATION:CALL:*'` untuk NS; `prefix` dari `announcementKeyPrefix()` (`FARMASI:` / `POLIKLINIK:` / `ALL:`). Display FARMASI hanya mengumumkan derau FARMASI; display POLIKLINIK hanya Poliklinik; mode ALL mengumumkan keduanya dengan prefix `ALL:`.
+- Signature anti-duplikasi tetap per key + `waktu_panggil`; panggilan yang sama tidak diumumkan ulang saat polling/fokus.
+
+**Tidak diubah:** `mesin-farmasi.html`, `mesin-poliklinik.html`, `mesin-antrian.html`, `assets/js/queue-loket-utils.js`, `js/queue-sound.js`, `assets/sound/**`, `DISPLAY_BUILD_VERSION` di `display.html`.
+
+**Verifikasi 2026-12-23:** harness headless Chrome/CDP (folder temp, Supabase di-mock, `js/queue-sound.js` di-stub untuk display) **120/120 lolos** — display FARMASI fokus (4 kolom MENUNGGU/OBAT NON RACIKAN/OBAT RACIKAN/SIAP, called F-004 menempel di atas SIAP dengan highlight `farmasi-called-card`, nama & baris tanpa label tersembunyi, tanpa teks/audio loket, tema terang, header tanpa "SIM-AMI"/"Display Antrean" + tanggal/jam, grid & 4 kolom mengisi penuh lebar/tinggi layar tanpa scroll/terpotong pada 1920×1080, 1366×768, dan viewport harness, 8 kartu muat dalam kolom), display POLIKLINIK (regresi, tidak menerima suara Farmasi), mode ALL (blok Farmasi 4 kolom bertema terang + Poliklinik + key `ALL:`), rotasi 8 baris / 10 detik, fallback kolom DB belum ada (4 kolom kosong), fallback text suara tanpa loket, panel Farmasi 1 (input nama/kategori, simpan, ubah progres, guard tombol panggil), panel Farmasi 2 (Panggil hanya untuk SIAP, auto-`selesai` panggilan sebelumnya, Panggil Ulang, Selesai, Batalkan, ubah progres), kondisi kolom belum ada, dan regresi panel Poliklinik. Semua alur tanpa alert tak terduga / error console. Cek sintaks inline script: `index.html` 1 blok, `display.html` 2 blok — 0 error. Kontrak engine suara asli (`buildQueueSequence` di VM): payload Farmasi `F-005` `loketTujuan:''` berisi kata `Farmasi`, tanpa `Menuju Loket`/huruf loket; payload Poliklinik `A-005` `loketTujuan:'A'` tetap berisi `Menuju Loket` + huruf `A`.
 
 ---
 
