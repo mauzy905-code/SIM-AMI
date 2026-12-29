@@ -492,7 +492,7 @@ class QueueSoundSystem {
 
         if (isFarmasi) {
             sequence.push(this.getWordSound(this.soundFiles.menujuLoket));
-            const farmasiLoketSound = this.getNumberSound('1');
+            const farmasiLoketSound = this.getNumberSound('2');
             if (farmasiLoketSound.length) sequence.push(farmasiLoketSound);
         } else if (loketTujuan) {
             sequence.push(this.getWordSound(this.soundFiles.menujuLoket));
