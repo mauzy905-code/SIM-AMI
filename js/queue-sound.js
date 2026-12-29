@@ -456,11 +456,16 @@ class QueueSoundSystem {
      */
     buildQueueSequence(queueData) {
         const { noAntrian, jenisPasien, loketTujuan, unit } = queueData;
+        const isFarmasi = String(unit || '').trim().toUpperCase() === 'FARMASI';
         const sequence = [];
 
         sequence.push(this.getOpeningSound(this.soundFiles.opening));
         sequence.push(this.getWordSound(this.soundFiles.attention));
         sequence.push(this.getWordSound(this.soundFiles.queueNumber));
+
+        if (isFarmasi) {
+            sequence.push(this.getWordSound(this.soundFiles.farmasi));
+        }
 
         const prefixLetters = this.getQueuePrefixLetters(noAntrian);
         for (let i = 0; i < prefixLetters.length; i++) {
@@ -478,10 +483,6 @@ class QueueSoundSystem {
             if (numberPath && numberPath.length) sequence.push(numberPath);
         }
 
-        if (String(unit || '').trim().toUpperCase() === 'FARMASI') {
-            sequence.push(this.getWordSound(this.soundFiles.farmasi));
-        }
-
         if (jenisPasien) {
             const jenisLower = jenisPasien.toLowerCase();
             if (jenisLower.includes('prioritas') || jenisLower === 'prioritas') {
@@ -489,7 +490,11 @@ class QueueSoundSystem {
             }
         }
 
-        if (loketTujuan) {
+        if (isFarmasi) {
+            sequence.push(this.getWordSound(this.soundFiles.menujuLoket));
+            const farmasiLoketSound = this.getNumberSound('1');
+            if (farmasiLoketSound.length) sequence.push(farmasiLoketSound);
+        } else if (loketTujuan) {
             sequence.push(this.getWordSound(this.soundFiles.menujuLoket));
             const loketTokens = this.getLoketTokens(loketTujuan, unit);
             for (let i = 0; i < loketTokens.length; i++) {
