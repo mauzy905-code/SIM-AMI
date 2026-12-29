@@ -84,19 +84,6 @@
             text-shadow: none;
         }
 
-        .nurse-doctor-spotlight {
-            animation: none;
-            transform: translateZ(0);
-            will-change: transform, opacity;
-        }
-
-        .nurse-doctor-mini-card.is-active {
-            border-color: rgba(125, 211, 252, 0.4) !important;
-            background: rgba(8, 47, 73, 0.72) !important;
-            transform: none;
-            box-shadow: none;
-        }
-
         body.farmasi-mode {
             background: linear-gradient(160deg, #e0f2fe 0%, #f4fbff 45%, #ffffff 100%);
         }
@@ -458,7 +445,6 @@
                 <button class="display-unit-btn rounded-full bg-white text-emerald-900 font-extrabold px-3 py-1.5 text-xs active" data-unit="ALL">SEMUA</button>
                 <button class="display-unit-btn rounded-full bg-red-600/90 text-white font-bold px-3 py-1.5 text-xs hover:bg-red-700 transition" data-unit="FARMASI">FARMASI</button>
                 <button class="display-unit-btn rounded-full bg-blue-600/90 text-white font-bold px-3 py-1.5 text-xs hover:bg-blue-700 transition" data-unit="POLIKLINIK">POLIKLINIK</button>
-                <button class="display-unit-btn rounded-full bg-cyan-600/90 text-white font-bold px-3 py-1.5 text-xs hover:bg-cyan-700 transition" data-unit="NURSE_STATION">NURSE STATION</button>
                 <button id="soundToggleBtn" type="button" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 hover:bg-white/15 transition">Suara: OFF</button>
                 <div id="syncStatus" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80">Sinkron: -</div>
                 <div id="displaySessionLabel" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80">display@rsudami.com</div>
@@ -482,11 +468,6 @@
                     <button id="displayPickPoliklinikBtn" type="button" class="rounded-[24px] border border-blue-200 bg-blue-50 px-6 py-5 text-left font-black text-blue-900 shadow-sm transition hover:bg-blue-100">
                         <div class="text-xs font-extrabold tracking-[0.28em] uppercase text-blue-700">Display</div>
                         <div class="mt-2 text-2xl font-black">Poliklinik</div>
-                    </button>
-                    <button id="displayPickNurseStationBtn" type="button" class="md:col-span-2 rounded-[24px] border border-cyan-200 bg-cyan-50 px-6 py-5 text-left font-black text-cyan-900 shadow-sm transition hover:bg-cyan-100">
-                        <div class="text-xs font-extrabold tracking-[0.28em] uppercase text-cyan-700">Display</div>
-                        <div class="mt-2 text-2xl font-black">Nurse Station</div>
-                        <div class="mt-2 text-sm font-semibold text-cyan-800/80">Tampilkan informasi dokter poli dan antrean Nurse Station secara realtime.</div>
                     </button>
                 </div>
             </div>
@@ -639,44 +620,10 @@
                         </div>
                     </div>
                 </div>
-                <div id="focusedNurseStationPanel" class="hidden w-full">
-                    <div class="mb-6 text-center sticky top-0 z-20 bg-slate-950 pt-2 pb-5">
-                        <h3 class="text-white text-[2rem] md:text-[2.5rem] font-black tracking-[0.08em] uppercase">Informasi Dokter Poli</h3>
-                        <div id="focusedNurseDoctorMeta" class="hidden"></div>
-                    </div>
-                    <div id="focusedDoctorSpotlight" class="min-h-[420px]"></div>
-                    <div id="focusedDoctorRotationDots" class="mt-5 flex items-center justify-center gap-2"></div>
-                    <div id="focusedDoctorStatusGrid" class="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
-                </div>
             </div>
 
             <div id="focusedNextPanel" class="lg:w-1/3 bg-slate-950 p-6 border-l border-slate-800/70 overflow-y-auto">
                 <h3 id="focusedNextTitle" class="mb-6 border-b border-cyan-500/25 pb-3 bg-gradient-to-r from-cyan-100 via-white to-cyan-200 bg-clip-text text-[2rem] md:text-[2.4rem] font-black tracking-[0.08em] text-transparent drop-shadow-[0_10px_28px_rgba(34,211,238,0.2)] uppercase">ANTREAN BERIKUTNYA</h3>
-                <div id="nsDualLoketRow" class="mb-6 hidden">
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div id="nsLoket1Card" class="rounded-[28px] border border-cyan-400/35 bg-[linear-gradient(135deg,_rgba(6,182,212,0.22)_0%,_rgba(14,165,233,0.22)_100%)] px-5 py-6 shadow-2xl text-center flex flex-col justify-center min-h-[230px]">
-                            <div class="text-cyan-200 text-xs md:text-sm font-extrabold tracking-[0.32em] uppercase">Loket 1</div>
-                            <div id="nsLoket1Queue" class="mt-3 text-[3.8rem] md:text-[5.4rem] xl:text-[6.2rem] font-extrabold leading-none text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-sky-200">-</div>
-                            <div id="nsLoket1Nama" class="mt-2 text-2xl md:text-3xl font-black tracking-tight text-white">Belum ada antrean dipanggil</div>
-                            <div id="nsLoket1Poli" class="mt-1 text-base md:text-lg font-bold text-cyan-100/85 min-h-[1.75rem]">-</div>
-                            <div id="nsLoket1Meta" class="mt-3 inline-flex self-center items-center rounded-full border border-cyan-300/20 bg-white/10 px-4 py-1.5 text-[11px] md:text-xs font-extrabold uppercase tracking-[0.18em] text-cyan-100">Belum Ada Panggilan</div>
-                        </div>
-                        <div id="nsLoket2Card" class="rounded-[28px] border border-purple-400/35 bg-[linear-gradient(135deg,_rgba(147,51,234,0.24)_0%,_rgba(168,85,247,0.18)_100%)] px-5 py-6 shadow-2xl text-center flex flex-col justify-center min-h-[230px]">
-                            <div class="text-purple-200 text-xs md:text-sm font-extrabold tracking-[0.32em] uppercase">Loket 2</div>
-                            <div id="nsLoket2Queue" class="mt-3 text-[3.8rem] md:text-[5.4rem] xl:text-[6.2rem] font-extrabold leading-none text-transparent bg-clip-text bg-gradient-to-r from-purple-200 to-fuchsia-200">-</div>
-                            <div id="nsLoket2Nama" class="mt-2 text-2xl md:text-3xl font-black tracking-tight text-white">Belum ada antrean dipanggil</div>
-                            <div id="nsLoket2Poli" class="mt-1 text-base md:text-lg font-bold text-purple-100/85 min-h-[1.75rem]">-</div>
-                            <div id="nsLoket2Meta" class="mt-3 inline-flex self-center items-center rounded-full border border-purple-300/20 bg-white/10 px-4 py-1.5 text-[11px] md:text-xs font-extrabold uppercase tracking-[0.18em] text-purple-100">Belum Ada Panggilan</div>
-                        </div>
-                    </div>
-                </div>
-                <div id="focusedCurrentNurseCard" class="hidden mb-5 rounded-[28px] border border-cyan-400/35 bg-[linear-gradient(135deg,_rgba(6,182,212,0.18)_0%,_rgba(37,99,235,0.2)_100%)] px-5 py-5 shadow-2xl">
-                    <div class="text-cyan-200 text-xs font-extrabold tracking-[0.28em] uppercase">Sedang Dipanggil</div>
-                    <div id="focusedCurrentNurseQueue" class="mt-3 text-[5.6rem] md:text-[7.4rem] xl:text-[8.8rem] font-extrabold leading-none text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-blue-200">-</div>
-                    <div id="focusedCurrentNurseName" class="mt-3 text-3xl md:text-4xl font-black tracking-tight text-white">Belum ada antrean dipanggil</div>
-                    <div id="focusedCurrentNursePoli" class="mt-2 text-lg md:text-xl font-bold text-cyan-100/85">-</div>
-                    <div id="focusedCurrentNurseMeta" class="mt-4 inline-flex rounded-full border border-cyan-300/20 bg-white/10 px-4 py-2 text-xs md:text-sm font-extrabold uppercase tracking-[0.18em] text-cyan-100">-</div>
-                </div>
                 <div id="focusedAntrianList" class="space-y-4"></div>
             </div>
         </div>
@@ -719,7 +666,6 @@
                 const displayUnitPickerOverlay = document.getElementById('displayUnitPickerOverlay');
                 const displayPickFarmasiBtn = document.getElementById('displayPickFarmasiBtn');
                 const displayPickPoliklinikBtn = document.getElementById('displayPickPoliklinikBtn');
-                const displayPickNurseStationBtn = document.getElementById('displayPickNurseStationBtn');
                 const callAnnouncementOverlay = document.getElementById('callAnnouncementOverlay');
                 const callAnnouncementUnit = document.getElementById('callAnnouncementUnit');
                 const callAnnouncementNumber = document.getElementById('callAnnouncementNumber');
@@ -736,12 +682,6 @@
                 let displayRefreshIntervalId = null;
                 let pendingLoadAntrianTimer = null;
                 let lastLoadAntrianAt = 0;
-                let lastNurseQueueSignature = '';
-                let lastNurseDoctorSignature = '';
-                let nurseDoctorRotationIndex = 0;
-                let nurseDoctorRotationTimer = null;
-                let nurseDoctorRotationSignature = '';
-                let currentNurseDoctorRows = [];
                 let farmasiQueueColumnsAvailable = true;
                 const FARMASI_DISPLAY_MAX_WAITING = 8;
                 const FARMASI_DISPLAY_ROTATION_MS = 10000;
@@ -766,7 +706,6 @@
                     const value = String(unitValue || '').trim().toUpperCase();
                     if (value === 'FARMASI') return 'FARMASI';
                     if (value === 'POLIKLINIK') return 'POLIKLINIK';
-                    if (value === 'NURSE_STATION' || value === 'NURSESTATION') return 'NURSE_STATION';
                     if (value === 'ALL') return 'ALL';
                     return null;
                 }
@@ -796,6 +735,7 @@
                     hideAuthMessage();
                     displayLockedUnit = null;
                     selectedUnit = 'ALL';
+                    setSectionVisibility();
                     try {
                         const nextUrl = new URL(window.location.href);
                         nextUrl.searchParams.delete('unit');
@@ -921,8 +861,6 @@
                         pendingLoadAntrianTimer = null;
                     }
 
-                    lastNurseQueueSignature = '';
-                    lastNurseDoctorSignature = '';
                     speechQueue.length = 0;
                     speechBusy = false;
                     hideCallAnnouncement();
@@ -967,8 +905,7 @@
                 // Mapping nama unit
                 const unitNames = {
                     'FARMASI': '💊 FARMASI',
-                    'POLIKLINIK': '🩺 POLIKLINIK',
-                    'NURSE_STATION': '🩹 NURSE STATION'
+                    'POLIKLINIK': '🩺 POLIKLINIK'
                 };
 
                 function jenisPasienLabel(jenisPasien) {
@@ -1164,102 +1101,6 @@
                     return loketLabel || poliText || '-';
                 }
 
-                function normalizeNsQueueNo(noAntrian) {
-                    const value = String(noAntrian || '').trim();
-                    if (!value) return '';
-                    if (/^B-/i.test(value)) return `P-${value.slice(2)}`;
-                    if (/^A-/i.test(value)) return `C-${value.slice(2)}`;
-                    return value;
-                }
-
-                function isNsPriorityQueue(noAntrian) {
-                    return /^(P|B)-/i.test(String(noAntrian || '').trim());
-                }
-
-                function normalizeNsData(raw) {
-                    let value = raw;
-                    if (!value) return null;
-                    if (typeof value === 'string') {
-                        try {
-                            value = JSON.parse(value);
-                        } catch (e) {
-                            return null;
-                        }
-                    }
-                    if (!value || typeof value !== 'object') return null;
-                    const statusRaw = String(value.status || '').trim().toLowerCase();
-                    const rawLoketCode = String(value.called_loket_code || value.loket_code || '').trim().toUpperCase();
-                    const loketCode = (rawLoketCode === 'NS_1' || rawLoketCode === 'NS_2') ? rawLoketCode : '';
-                    return {
-                        status: statusRaw === 'selesai' ? 'selesai' : (statusRaw === 'dipanggil' ? 'dipanggil' : 'menunggu'),
-                        queue_no: normalizeNsQueueNo(value.queue_no || ''),
-                        called_at: String(value.called_at || '').trim(),
-                        completed_at: String(value.completed_at || '').trim(),
-                        called_loket_code: loketCode,
-                        called_loket_label: String(value.called_loket_label || value.loket_label || (loketCode === 'NS_1' ? 'Loket 1' : (loketCode === 'NS_2' ? 'Loket 2' : ''))).trim(),
-                        called_by_email: String(value.called_by_email || '').trim(),
-                        called_by_name: String(value.called_by_name || '').trim()
-                    };
-                }
-
-                function normalizeBatalBerobatPayload(raw) {
-                    let payload = raw;
-                    if (!payload) return null;
-                    if (typeof payload === 'string') {
-                        try {
-                            payload = JSON.parse(payload);
-                        } catch (_err) {
-                            return null;
-                        }
-                    }
-                    if (!payload || typeof payload !== 'object') return null;
-                    const status = String(payload.status || '').trim().toUpperCase();
-                    if (status !== 'BATAL_BEROBAT') return null;
-                    return payload;
-                }
-
-                function isCancelledRow(row) {
-                    return Boolean(normalizeBatalBerobatPayload(row?.batal_berobat_data || null));
-                }
-
-                const DEFAULT_NURSE_DOCTOR_ROWS = [
-                    {
-                        poli_tujuan: 'SPESIALIS_ANAK',
-                        nama_dokter: 'dr. Dewi Jumantan Hamzah, M.Sc, Sp.A',
-                        status_dokter: 'Tidak Ada Dokter'
-                    },
-                    {
-                        poli_tujuan: 'SPESIALIS_PENYAKIT_DALAM',
-                        nama_dokter: 'dr. Andi Renny Amita, Sp.PD',
-                        status_dokter: 'Tidak Ada Dokter'
-                    }
-                ];
-
-                function getDefaultDoctorRows() {
-                    return DEFAULT_NURSE_DOCTOR_ROWS.map((item) => ({ ...item }));
-                }
-
-                function mergeDoctorRows(dbRows) {
-                    const map = new Map();
-                    getDefaultDoctorRows().forEach((row) => {
-                        map.set(String(row.poli_tujuan || '').trim().toUpperCase(), { ...row });
-                    });
-                    (dbRows || []).forEach((row) => {
-                        const key = String(row?.poli_tujuan || '').trim().toUpperCase();
-                        if (!key) return;
-                        const current = map.get(key) || { poli_tujuan: key, nama_dokter: '', status_dokter: 'Tidak Ada Dokter' };
-                        map.set(key, {
-                            ...current,
-                            ...row,
-                            poli_tujuan: key,
-                            nama_dokter: String(row?.nama_dokter || current.nama_dokter || '').trim(),
-                            status_dokter: String(row?.status_dokter || current.status_dokter || 'Tidak Ada Dokter').trim(),
-                            updated_at: String(row?.updated_at || '').trim()
-                        });
-                    });
-                    return Array.from(map.values()).sort((a, b) => poliLabel(a.poli_tujuan).localeCompare(poliLabel(b.poli_tujuan)));
-                }
-
                 function escapeHtml(value) {
                     return String(value ?? '')
                         .replace(/&/g, '&amp;')
@@ -1267,445 +1108,6 @@
                         .replace(/>/g, '&gt;')
                         .replace(/"/g, '&quot;')
                         .replace(/'/g, '&#39;');
-                }
-
-                function poliLogoSvg(poliCode) {
-                    const code = String(poliCode || '').trim().toUpperCase();
-                    if (code === 'SPESIALIS_ANAK') {
-                        return `
-                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <defs>
-                                    <linearGradient id="poliAnakGrad" x1="6" y1="6" x2="38" y2="38" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#22c55e" stop-opacity="0.95"/>
-                                        <stop offset="0.5" stop-color="#06b6d4" stop-opacity="0.9"/>
-                                        <stop offset="1" stop-color="#2563eb" stop-opacity="0.95"/>
-                                    </linearGradient>
-                                </defs>
-                                <rect x="3" y="3" width="38" height="38" rx="16" fill="url(#poliAnakGrad)" fill-opacity="0.85" stroke="rgba(255,255,255,0.26)" stroke-width="1.5"/>
-                                <path d="M22 14.2c-3.1 0-5.6 2.5-5.6 5.6 0 2.2 1.2 4.1 3.1 5.1v2.1c0 .6.5 1.1 1.1 1.1h2.8c.6 0 1.1-.5 1.1-1.1V24.9c1.9-1 3.1-2.9 3.1-5.1 0-3.1-2.5-5.6-5.6-5.6Zm0 2.2c1.9 0 3.4 1.5 3.4 3.4 0 1.6-1.1 2.9-2.6 3.3-.5.1-.8.6-.8 1.1v2.1h-1.2v-2.1c0-.5-.3-1-.8-1.1-1.5-.4-2.6-1.7-2.6-3.3 0-1.9 1.5-3.4 3.4-3.4Z" fill="rgba(15,23,42,0.86)"/>
-                                <path d="M15.6 30.2c2 1.8 4.7 2.9 6.4 2.9s4.4-1.1 6.4-2.9" stroke="rgba(15,23,42,0.78)" stroke-width="2.2" stroke-linecap="round"/>
-                            </svg>
-                        `;
-                    }
-                    if (code === 'SPESIALIS_PENYAKIT_DALAM') {
-                        return `
-                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <defs>
-                                    <linearGradient id="poliPdGrad" x1="6" y1="7" x2="38" y2="37" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#f97316" stop-opacity="0.9"/>
-                                        <stop offset="0.45" stop-color="#f43f5e" stop-opacity="0.85"/>
-                                        <stop offset="1" stop-color="#2563eb" stop-opacity="0.9"/>
-                                    </linearGradient>
-                                </defs>
-                                <rect x="3" y="3" width="38" height="38" rx="16" fill="url(#poliPdGrad)" fill-opacity="0.82" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
-                                <path d="M22 12.8c-5.2 0-9.4 4.2-9.4 9.4 0 6.2 5.8 10.4 9.4 14 3.6-3.6 9.4-7.8 9.4-14 0-5.2-4.2-9.4-9.4-9.4Z" fill="rgba(15,23,42,0.14)"/>
-                                <path d="M22 16.1c3.3 0 6 2.7 6 6 0 3.2-2.4 5.5-6 8.8-3.6-3.3-6-5.6-6-8.8 0-3.3 2.7-6 6-6Z" fill="rgba(15,23,42,0.76)"/>
-                                <path d="M22 18.4v7.4" stroke="rgba(255,255,255,0.76)" stroke-width="2.2" stroke-linecap="round"/>
-                                <path d="M18.3 22.1h7.4" stroke="rgba(255,255,255,0.76)" stroke-width="2.2" stroke-linecap="round"/>
-                            </svg>
-                        `;
-                    }
-                    return `
-                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <rect x="3" y="3" width="38" height="38" rx="16" fill="rgba(148,163,184,0.22)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-                            <path d="M22 14.5c-4.2 0-7.5 3.4-7.5 7.5 0 4.2 3.4 7.5 7.5 7.5 4.2 0 7.5-3.4 7.5-7.5 0-4.2-3.4-7.5-7.5-7.5Z" fill="rgba(15,23,42,0.7)"/>
-                            <path d="M22 18.2v7.6" stroke="rgba(255,255,255,0.72)" stroke-width="2.2" stroke-linecap="round"/>
-                            <path d="M18.2 22h7.6" stroke="rgba(255,255,255,0.72)" stroke-width="2.2" stroke-linecap="round"/>
-                        </svg>
-                    `;
-                }
-
-                function statusIconSvg(statusText) {
-                    const value = String(statusText || '').trim().toLowerCase();
-                    if (value === 'sedang praktik') {
-                        return '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 18.2c4.5 0 8.2-3.7 8.2-8.2S14.5 1.8 10 1.8 1.8 5.5 1.8 10s3.7 8.2 8.2 8.2Z" fill="rgba(255,255,255,0.22)"/><path d="M10.8 5.8v4.4l3 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-                    }
-                    if (value === 'tersedia') {
-                        return '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 18.2c4.5 0 8.2-3.7 8.2-8.2S14.5 1.8 10 1.8 1.8 5.5 1.8 10s3.7 8.2 8.2 8.2Z" fill="rgba(255,255,255,0.22)"/><path d="M6.2 10.1l2.4 2.5 5.2-5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-                    }
-                    if (value === 'istirahat') {
-                        return '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 18.2c4.5 0 8.2-3.7 8.2-8.2S14.5 1.8 10 1.8 1.8 5.5 1.8 10s3.7 8.2 8.2 8.2Z" fill="rgba(255,255,255,0.22)"/><path d="M7.2 12.8h5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-                    }
-                    return '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 18.2c4.5 0 8.2-3.7 8.2-8.2S14.5 1.8 10 1.8 1.8 5.5 1.8 10s3.7 8.2 8.2 8.2Z" fill="rgba(255,255,255,0.22)"/><path d="M7.3 7.3l5.4 5.4M12.7 7.3l-5.4 5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-                }
-
-                function nurseDoctorStatusClass(status) {
-                    const value = String(status || '').trim().toLowerCase();
-                    if (value === 'sedang praktik') return 'border-emerald-300/40 bg-emerald-400/15 text-emerald-100';
-                    if (value === 'tersedia') return 'border-cyan-300/40 bg-cyan-400/15 text-cyan-100';
-                    if (value === 'istirahat') return 'border-amber-300/40 bg-amber-400/15 text-amber-100';
-                    return 'border-rose-300/35 bg-rose-400/12 text-rose-100';
-                }
-
-                function stopNurseDoctorRotation() {
-                    if (nurseDoctorRotationTimer) {
-                        window.clearInterval(nurseDoctorRotationTimer);
-                        nurseDoctorRotationTimer = null;
-                    }
-                }
-
-                function nurseDoctorSignature(rows) {
-                    return (rows || []).map((row) => [
-                        String(row?.poli_tujuan || '').trim(),
-                        String(row?.nama_dokter || '').trim(),
-                        String(row?.status_dokter || '').trim(),
-                        String(row?.updated_at || '').trim()
-                    ].join('|')).join('||');
-                }
-
-                function formatNurseDoctorUpdatedAt(value) {
-                    if (!value) return 'Belum ada update hari ini';
-                    const date = new Date(value);
-                    if (Number.isNaN(date.getTime())) return 'Belum ada update hari ini';
-                    return date.toLocaleString('id-ID', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    });
-                }
-
-                function renderNurseDoctorRotationFrame() {
-                    const spotlightEl = document.getElementById('focusedDoctorSpotlight');
-                    const container = document.getElementById('focusedDoctorStatusGrid');
-                    const dotsEl = document.getElementById('focusedDoctorRotationDots');
-                    const items = currentNurseDoctorRows || [];
-
-                    if (!spotlightEl || !container || !dotsEl) return;
-
-                    if (!items.length) {
-                        spotlightEl.innerHTML = '<div class="rounded-[34px] border border-cyan-200/20 bg-white/5 px-8 py-8 text-center text-cyan-100/80 text-xl font-bold">Informasi dokter belum tersedia.</div>';
-                        container.innerHTML = '';
-                        dotsEl.innerHTML = '';
-                        return;
-                    }
-
-                    const safeIndex = ((nurseDoctorRotationIndex % items.length) + items.length) % items.length;
-                    nurseDoctorRotationIndex = safeIndex;
-                    const active = items[safeIndex];
-
-                    spotlightEl.innerHTML = `
-                        <div class="nurse-doctor-spotlight rounded-[38px] border border-cyan-200/20 bg-slate-900/70 px-8 py-8">
-                            <div class="flex items-start justify-between gap-6">
-                                <div class="flex items-center gap-5">
-                                    <div class="shrink-0">${poliLogoSvg(active.poli_tujuan)}</div>
-                                    <div>
-                                        <div class="text-cyan-100/80 text-[13px] md:text-[15px] font-extrabold uppercase tracking-[0.32em]">POLIKLINIK</div>
-                                        <div class="mt-2 text-white text-[2.3rem] md:text-[3rem] xl:text-[3.5rem] font-black tracking-tight leading-none">${escapeHtml(poliLabel(active.poli_tujuan))}</div>
-                                    </div>
-                                </div>
-                                <div class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm md:text-base font-extrabold uppercase tracking-[0.18em] ${nurseDoctorStatusClass(active.status_dokter)}">
-                                    <span class="opacity-90">${statusIconSvg(active.status_dokter)}</span>
-                                    <span>${escapeHtml(active.status_dokter || 'Tidak Ada Dokter')}</span>
-                                </div>
-                            </div>
-                            <div class="mt-8 rounded-[30px] border border-white/10 bg-white/5 px-7 py-7">
-                                <div class="text-cyan-100/80 text-[13px] md:text-[15px] font-extrabold uppercase tracking-[0.28em]">Dokter Bertugas</div>
-                                <div class="mt-4 text-white text-[1.9rem] md:text-[2.4rem] xl:text-[2.7rem] font-black leading-tight tracking-tight">${escapeHtml(active.nama_dokter || 'Belum diatur')}</div>
-                            </div>
-                        </div>
-                    `;
-
-                    dotsEl.innerHTML = items.map((_, index) => `
-                        <span class="${index === safeIndex ? 'w-10 bg-cyan-200' : 'w-3 bg-cyan-100/30'} h-3 rounded-full"></span>
-                    `).join('');
-
-                    container.innerHTML = items.map((row, index) => `
-                        <div class="nurse-doctor-mini-card ${index === safeIndex ? 'is-active' : ''} rounded-[26px] border border-cyan-200/15 bg-white/5 px-5 py-5">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <div class="text-cyan-100/75 text-[11px] font-extrabold uppercase tracking-[0.24em]">Poli</div>
-                                    <div class="mt-1 text-white text-xl md:text-2xl font-black">${escapeHtml(poliLabel(row.poli_tujuan))}</div>
-                                </div>
-                                <div class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] md:text-xs font-extrabold uppercase tracking-[0.14em] ${nurseDoctorStatusClass(row.status_dokter)}">
-                                    <span>${escapeHtml(row.status_dokter || 'Tidak Ada Dokter')}</span>
-                                </div>
-                            </div>
-                            <div class="mt-4 text-cyan-50 text-lg md:text-xl font-black leading-snug">${escapeHtml(row.nama_dokter || 'Belum diatur')}</div>
-                        </div>
-                    `).join('');
-
-                }
-
-                function startNurseDoctorRotation(forceRestart = false) {
-                    if ((currentNurseDoctorRows || []).length <= 1) {
-                        stopNurseDoctorRotation();
-                        return;
-                    }
-
-                    if (nurseDoctorRotationTimer && !forceRestart) {
-                        return;
-                    }
-
-                    stopNurseDoctorRotation();
-
-                    nurseDoctorRotationTimer = window.setInterval(() => {
-                        if (document.hidden || selectedUnit !== 'NURSE_STATION') return;
-                        nurseDoctorRotationIndex = (nurseDoctorRotationIndex + 1) % currentNurseDoctorRows.length;
-                        renderNurseDoctorRotationFrame();
-                    }, 5000);
-                }
-
-                function renderNurseDoctorCards(rows) {
-                    const items = mergeDoctorRows(rows);
-                    const nextSignature = buildNurseDoctorSignature(items);
-                    const signatureChanged = nextSignature !== nurseDoctorRotationSignature;
-                    currentNurseDoctorRows = items;
-                    if (signatureChanged) {
-                        nurseDoctorRotationSignature = nextSignature;
-                        nurseDoctorRotationIndex = 0;
-                        renderNurseDoctorRotationFrame();
-                        startNurseDoctorRotation(true);
-                        return;
-                    }
-
-                    if (currentNurseDoctorRows.length > 0) {
-                        nurseDoctorRotationIndex = nurseDoctorRotationIndex % currentNurseDoctorRows.length;
-                    }
-
-                    if (!nurseDoctorRotationTimer || currentNurseDoctorRows.length <= 1) {
-                        renderNurseDoctorRotationFrame();
-                    }
-                    startNurseDoctorRotation(false);
-                }
-
-                function renderNurseStationDisplay(queueRows, doctorRows, options = null) {
-                    const safeOptions = options && typeof options === 'object' ? options : {};
-                    const skipDoctorRender = !!safeOptions.skipDoctorRender;
-
-                    const singleCurrent = document.getElementById('focusedSingleCurrent');
-                    const farmasiDual = document.getElementById('focusedFarmasiDual');
-                    const poliklinikDual = document.getElementById('focusedPoliklinikDual');
-                    const nursePanel = document.getElementById('focusedNurseStationPanel');
-                    const currentCard = document.getElementById('focusedCurrentNurseCard');
-                    const currentQueue = document.getElementById('focusedCurrentNurseQueue');
-                    const currentName = document.getElementById('focusedCurrentNurseName');
-                    const currentPoli = document.getElementById('focusedCurrentNursePoli');
-                    const currentMeta = document.getElementById('focusedCurrentNurseMeta');
-                    const dualLoketRow = document.getElementById('nsDualLoketRow');
-                    const loket1Els = {
-                        card: document.getElementById('nsLoket1Card'),
-                        queue: document.getElementById('nsLoket1Queue'),
-                        nama: document.getElementById('nsLoket1Nama'),
-                        poli: document.getElementById('nsLoket1Poli'),
-                        meta: document.getElementById('nsLoket1Meta')
-                    };
-                    const loket2Els = {
-                        card: document.getElementById('nsLoket2Card'),
-                        queue: document.getElementById('nsLoket2Queue'),
-                        nama: document.getElementById('nsLoket2Nama'),
-                        poli: document.getElementById('nsLoket2Poli'),
-                        meta: document.getElementById('nsLoket2Meta')
-                    };
-                    const listContainer = document.getElementById('focusedAntrianList');
-
-                    singleCurrent.classList.add('hidden');
-                    farmasiDual.classList.add('hidden');
-                    poliklinikDual.classList.add('hidden');
-                    nursePanel.classList.remove('hidden');
-                    document.getElementById('focusedUnit').textContent = unitNames.NURSE_STATION;
-                    document.getElementById('focusedNextTitle').textContent = 'Antrean Nurse Station';
-                    document.getElementById('focusedCurrentPanel').className = 'lg:w-1/2 flex flex-col items-center justify-center p-7 bg-slate-950';
-                    document.getElementById('focusedNextPanel').className = 'lg:w-1/2 bg-slate-950 p-8 border-l border-slate-800/70 overflow-y-auto';
-
-                    if (!skipDoctorRender) {
-                        window.setTimeout(() => renderNurseDoctorCards(doctorRows), 0);
-                    }
-
-                    const normalizedRows = (queueRows || []).slice().sort((left, right) => {
-                        const leftPriority = isNsPriorityQueue(left.queue_no || left.no_antrian) ? 0 : 1;
-                        const rightPriority = isNsPriorityQueue(right.queue_no || right.no_antrian) ? 0 : 1;
-                        if (leftPriority !== rightPriority) return leftPriority - rightPriority;
-                        const leftStatusRank = left.ns_status === 'dipanggil' ? 0 : 1;
-                        const rightStatusRank = right.ns_status === 'dipanggil' ? 0 : 1;
-                        if (leftStatusRank !== rightStatusRank) return leftStatusRank - rightStatusRank;
-                        return new Date(left.created_at || 0).getTime() - new Date(right.created_at || 0).getTime();
-                    });
-
-                    const allDipanggilRows = normalizedRows.filter((item) => item.ns_status === 'dipanggil');
-                    const normalizedDipanggil = allDipanggilRows.map((item) => {
-                        const code = String(item.ns_loket_code || item.called_loket_code || '').trim().toUpperCase();
-                        const label = String(item.ns_loket_label || item.called_loket_label || '').trim()
-                            || (code === 'NS_1' ? 'Loket 1' : (code === 'NS_2' ? 'Loket 2' : ''));
-                        return { ...item, _ns_loket_code: code, _ns_loket_label: label };
-                    });
-                    const loket1Last = normalizedDipanggil
-                        .filter((item) => item._ns_loket_code === 'NS_1')
-                        .sort((a, b) => new Date(b.ns_called_at || 0).getTime() - new Date(a.ns_called_at || 0).getTime())[0] || null;
-                    const loket2Last = normalizedDipanggil
-                        .filter((item) => item._ns_loket_code === 'NS_2')
-                        .sort((a, b) => new Date(b.ns_called_at || 0).getTime() - new Date(a.ns_called_at || 0).getTime())[0] || null;
-
-                    const noLoketCodeCalls = allDipanggilRows.filter((item) => !(item.ns_loket_code || '').trim());
-                    const current = loket1Last || loket2Last || noLoketCodeCalls[0] || normalizedRows.find((item) => item.ns_status === 'dipanggil') || null;
-                    const dipanggilIds = new Set(
-                        [loket1Last, loket2Last, ...noLoketCodeCalls]
-                            .filter((r) => !!r && !!String(r?.id || '').trim())
-                            .map((r) => String(r.id).trim())
-                    );
-                    const waitingRows = normalizedRows.filter((item) => {
-                        if (item.ns_status === 'selesai') return false;
-                        if (item.ns_status === 'dipanggil') return false;
-                        const rowId = String(item?.id || '').trim();
-                        if (rowId && dipanggilIds.has(rowId)) return false;
-                        return true;
-                    });
-
-                    if (dualLoketRow) {
-                        dualLoketRow.classList.remove('hidden');
-                    }
-                    currentCard.classList.add('hidden');
-
-                    const fillNsLoketCard = (els, row, loketCode) => {
-                        if (!els || !els.card) return;
-                        const isPriority = !!row && isNsPriorityQueue(row.queue_no);
-                        if (row) {
-                            els.queue.textContent = row.queue_no || '-';
-                            els.nama.textContent = row.nama_pasien || 'Pasien';
-                            els.poli.textContent = poliLabel(row.poli_tujuan);
-                            const metaText = row.ns_loket_label
-                                ? `${row.ns_loket_label} • ${isPriority ? 'Prioritas' : 'Umum'} Dipanggil`
-                                : (isPriority ? 'Prioritas Dipanggil' : 'Umum Dipanggil');
-                            els.meta.textContent = metaText;
-                        } else {
-                            els.queue.textContent = '-';
-                            els.nama.textContent = 'Belum ada antrean dipanggil';
-                            els.poli.textContent = loketCode === 'NS_2' ? 'Menunggu panggilan Petugas Loket 2' : 'Menunggu panggilan Petugas Loket 1';
-                            els.meta.textContent = 'Belum Ada Panggilan';
-                        }
-                        togglePriorityAccent(els.card, 'priority-card', isPriority);
-                        togglePriorityAccent(els.card, 'priority-ring', isPriority);
-                        togglePriorityAccent(els.queue, 'priority-number', isPriority);
-                        togglePriorityAccent(els.meta, 'priority-chip', isPriority);
-                        togglePriorityAccent(els.meta, 'priority-meta', isPriority);
-                        togglePriorityAccent(els.nama, 'priority-text', isPriority);
-                        togglePriorityAccent(els.poli, 'priority-text', isPriority);
-                    };
-
-                    fillNsLoketCard(loket1Els, loket1Last, 'NS_1');
-                    fillNsLoketCard(loket2Els, loket2Last, 'NS_2');
-
-                    if (waitingRows.length === 0) {
-                        listContainer.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-sm font-semibold text-white/70">Belum ada antrean menunggu. Semua antrean sedang diproses Loket 1 dan Loket 2.</div>';
-                        return;
-                    }
-
-                    listContainer.innerHTML = waitingRows.slice(0, 8).map((item) => `
-                        <div class="${isNsPriorityQueue(item.queue_no) ? 'waiting-priority-card' : 'bg-slate-900/70 border-cyan-700/45 text-cyan-50'} border rounded-[26px] px-5 py-5">
-                            <div class="flex items-start justify-between gap-4">
-                                <div>
-                                    <div class="text-4xl md:text-5xl font-extrabold tracking-tight">${escapeHtml(item.queue_no || '-')}</div>
-                                    <div class="mt-1 text-sm font-bold uppercase tracking-[0.18em] ${isNsPriorityQueue(item.queue_no) ? 'waiting-priority-status' : 'text-cyan-200/80'}">${isNsPriorityQueue(item.queue_no) ? 'Prioritas' : 'Umum'}</div>
-                                    <div class="mt-3 text-2xl font-black tracking-tight text-white">${escapeHtml(item.nama_pasien || 'Pasien')}</div>
-                                    <div class="mt-1 text-base font-semibold text-cyan-100/75">${escapeHtml(poliLabel(item.poli_tujuan))}</div>
-                                </div>
-                                <div class="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white/80">Menunggu</div>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-
-                function buildNurseQueueSignature(rows) {
-                    const sorted = (rows || []).slice().sort((a, b) => String(a.id || '').localeCompare(String(b.id || '')));
-                    return sorted.map((r) => {
-                        const id = String(r.id || '');
-                        const q = String(r.queue_no || r.no_antrian || '');
-                        const s = String(r.ns_status || '');
-                        const c = String(r.ns_called_at || '');
-                        const l = String(r.ns_loket_code || '');
-                        const ll = String(r.ns_loket_label || '');
-                        return `${id}|${q}|${s}|${c}|${l}|${ll}`;
-                    }).join('||');
-                }
-
-                async function loadNurseStationDisplay() {
-                    const { startISO, endISO } = getTodayRangeISO();
-                    let doctorRows = getDefaultDoctorRows();
-                    let queueRows = [];
-
-                    const doctorPromise = supabaseClient
-                        .from('poli_doctor_status')
-                        .select('poli_tujuan,nama_dokter,status_dokter,updated_at');
-
-                    let pasienResult = await supabaseClient
-                        .from('pasien')
-                        .select('id,nama_pasien,no_antrian,poli_tujuan,created_at,unit,nurse_station_data,batal_berobat_data')
-                        .eq('unit', 'POLIKLINIK')
-                        .gte('created_at', startISO)
-                        .lt('created_at', endISO)
-                        .order('created_at', { ascending: true })
-                        .limit(250);
-
-                    if (pasienResult?.error && /batal_berobat_data/i.test(pasienResult.error.message || '')) {
-                        pasienResult = await supabaseClient
-                            .from('pasien')
-                            .select('id,nama_pasien,no_antrian,poli_tujuan,created_at,unit,nurse_station_data')
-                            .eq('unit', 'POLIKLINIK')
-                            .gte('created_at', startISO)
-                            .lt('created_at', endISO)
-                            .order('created_at', { ascending: true })
-                            .limit(250);
-                    }
-
-                    const { data: doctorData, error: doctorError } = await doctorPromise;
-                    const { data: pasienData, error: pasienError } = pasienResult || {};
-
-                    if (!doctorError && Array.isArray(doctorData)) {
-                        doctorRows = mergeDoctorRows(doctorData);
-                    }
-
-                    if (pasienError) {
-                        renderNurseStationDisplay([], doctorRows);
-                        setSyncStatus('Sinkron Nurse Station gagal', 'error');
-                        return;
-                    }
-
-                    queueRows = (pasienData || []).map((row) => {
-                        const nsData = normalizeNsData(row.nurse_station_data) || {};
-                        return {
-                            ...row,
-                            ns_status: nsData.status || 'menunggu',
-                            ns_called_at: nsData.called_at || '',
-                            ns_loket_code: nsData.called_loket_code || '',
-                            ns_loket_label: nsData.called_loket_label || '',
-                            queue_no: normalizeNsQueueNo(nsData.queue_no || row.no_antrian || '')
-                        };
-                    }).filter((row) => row.ns_status !== 'selesai' && !isCancelledRow(row));
-
-                    const mergedDoctorRows = mergeDoctorRows(doctorData || doctorRows || []);
-                    const nextDoctorSignature = Array.isArray(mergedDoctorRows) ? buildNurseDoctorSignature(mergedDoctorRows) : '';
-                    const nextQueueSignature = buildNurseQueueSignature(queueRows);
-
-                    let didAnnounce = false;
-                    try {
-                        announceNewNurseStationCalls(queueRows);
-                        didAnnounce = true;
-                    } catch (_err) {}
-
-                    const queueChanged = nextQueueSignature !== lastNurseQueueSignature;
-                    const doctorChanged = nextDoctorSignature !== lastNurseDoctorSignature;
-
-                    if (queueChanged || doctorChanged) {
-                        lastNurseQueueSignature = nextQueueSignature;
-                        lastNurseDoctorSignature = nextDoctorSignature;
-                        renderNurseStationDisplay(queueRows, Array.isArray(mergedDoctorRows) ? mergedDoctorRows : doctorRows);
-                    } else {
-                        renderNurseStationDisplay(queueRows, Array.isArray(mergedDoctorRows) ? mergedDoctorRows : doctorRows, {
-                            skipDoctorRender: !doctorChanged
-                        });
-                    }
-
-                    if (!didAnnounce) {
-                        try { announceNewNurseStationCalls(queueRows); } catch (_err) {}
-                    }
-
-                    const now = new Date();
-                    const hh = String(now.getHours()).padStart(2, '0');
-                    const mm = String(now.getMinutes()).padStart(2, '0');
-                    const ss = String(now.getSeconds()).padStart(2, '0');
-                    const metaSuffix = doctorError ? ' • dokter default aktif' : '';
-                    setSyncStatus(`Sinkron: ${hh}:${mm}:${ss} • ${queueRows.length} antrean Nurse Station${metaSuffix}`, 'ok');
                 }
 
                 function getTodayRangeISO() {
@@ -2082,7 +1484,6 @@
 
                 function formatCalloutUnitLabel(unit) {
                     const value = String(unit || '').trim().toUpperCase();
-                    if (value === 'NURSE_STATION') return 'NURSE STATION';
                     if (value === 'FARMASI') return 'FARMASI';
                     if (value === 'POLIKLINIK') return 'POLIKLINIK';
                     return value || 'ANTREAN';
@@ -2091,12 +1492,6 @@
                 function formatCalloutLoketLabel(item) {
                     const unit = String(item?.unit || '').trim().toUpperCase();
                     if (unit === 'FARMASI') return 'Loket 1';
-                    if (unit === 'NURSE_STATION') {
-                        const label = String(item?.loketLabel || '').trim();
-                        if (label) return label;
-                        const code = String(item?.loketTujuan || '').trim().toUpperCase();
-                        return code === 'NS_2' ? 'Loket 2' : 'Loket 1';
-                    }
                     const code = String(item?.loketTujuan || '').trim().toUpperCase();
                     if (!code) return '';
                     if (window.queueLoketUtils && typeof window.queueLoketUtils.formatLabel === 'function') {
@@ -2187,8 +1582,6 @@
                                         playedOk = Boolean(await window.queueSound.announceFarmasi(nextItem));
                                     } else if (unit === 'POLIKLINIK' && typeof window.queueSound.announcePoliklinik === 'function') {
                                         playedOk = Boolean(await window.queueSound.announcePoliklinik(nextItem));
-                                    } else if (unit === 'NURSE_STATION' && typeof window.queueSound.announceNurseStation === 'function') {
-                                        playedOk = Boolean(await window.queueSound.announceNurseStation(nextItem));
                                     }
                                 }
                             } catch (_errSound) {
@@ -2250,16 +1643,8 @@
                     if (!noAntrian) return '';
                     const spokenCode = speakQueueCode(noAntrian);
                     const normalizedUnit = String(unit || '').trim().toUpperCase();
-                    const jalur = antreanJalurLabel(item, normalizedUnit === 'NURSE_STATION' ? 'POLIKLINIK' : normalizedUnit);
+                    const jalur = antreanJalurLabel(item, normalizedUnit);
                     const loketLabel = loketTujuanLabel(item?.loket_tujuan, normalizedUnit);
-                    if (normalizedUnit === 'NURSE_STATION') {
-                        const raw = noAntrian.trim().toUpperCase();
-                        const isPrioritas = /^(P|B)-/.test(raw);
-                        const nsLoketCode = String(item?.loketTujuan || item?.ns_loket_code || '').trim().toUpperCase();
-                        const nsLoketLabel = String(item?.loketLabel || item?.ns_loket_label || '').trim()
-                            || (nsLoketCode === 'NS_2' ? 'Loket 2' : 'Loket 1');
-                        return `Perhatian. Nomor antrean. ${isPrioritas ? 'Prioritas' : 'Umum'}. ${spokenCode}. Menuju ${nsLoketLabel}.`;
-                    }
                     if (normalizedUnit === 'POLIKLINIK') {
                         const loketText = loketLabel ? `. ${loketLabel}.` : '.';
                         return `Perhatian. Nomor antrean ${spokenCode}. ${jalur}${loketText}`;
@@ -2279,13 +1664,7 @@
                         noAntrian,
                         jenisPasien: antreanJalurLabel(item, unit)
                     };
-                    if (normalizedUnit === 'NURSE_STATION') {
-                        const nsLoketCode = String(item?.loketTujuan || item?.ns_loket_code || '').trim().toUpperCase();
-                        const nsLoketLabel = String(item?.loketLabel || item?.ns_loket_label || '').trim()
-                            || (nsLoketCode === 'NS_2' ? 'Loket 2' : (nsLoketCode === 'NS_1' ? 'Loket 1' : ''));
-                        payload.loketTujuan = nsLoketCode || '';
-                        payload.loketLabel = nsLoketLabel || '';
-                    } else if (normalizedUnit === 'FARMASI') {
+                    if (normalizedUnit === 'FARMASI') {
                         payload.loketTujuan = '';
                     } else {
                         payload.loketTujuan = item?.loket_tujuan || '';
@@ -2300,38 +1679,10 @@
                     return [noAntrian, waktuPanggil, loket].join('|');
                 }
 
-                function buildNurseStationAnnouncementSignature(item) {
-                    const rowId = String(item?.id || '').trim();
-                    const noAntrian = String(item?.queue_no || item?.no_antrian || '').trim();
-                    const calledAt = String(item?.ns_called_at || item?.called_at || '').trim();
-                    const loketCode = String(item?.ns_loket_code || item?.loketTujuan || '').trim();
-                    const loketLabel = String(item?.ns_loket_label || item?.loketLabel || '').trim();
-                    return [rowId, noAntrian, calledAt, loketCode, loketLabel].join('|');
-                }
-
-                function buildNurseDoctorSignature(rows) {
-                    const sorted = (rows || []).slice().sort((a, b) => String(a.poli_tujuan || '').localeCompare(String(b.poli_tujuan || '')));
-                    return sorted.map((r) => {
-                        const poli = String(r.poli_tujuan || '');
-                        const dokter = String(r.nama_dokter || '');
-                        const status = String(r.status_dokter || '');
-                        const updated = String(r.updated_at || '');
-                        return `${poli}|${dokter}|${status}|${updated}`;
-                    }).join('||');
-                }
-
-                function buildNurseStationAnnouncementText(item) {
-                    const noAntrian = String(item?.queue_no || item?.no_antrian || '').trim();
-                    if (!noAntrian) return '';
-                    const spokenCode = speakQueueCode(noAntrian);
-                    return `No antrean ${spokenCode}. Menuju meja pemeriksaan.`;
-                }
-
                 function announcementKeyPrefix() {
                     const unit = String(selectedUnit || 'ALL').trim().toUpperCase();
                     if (unit === 'FARMASI') return 'FARMASI:';
                     if (unit === 'POLIKLINIK') return 'POLIKLINIK:';
-                    if (unit === 'NURSE_STATION') return 'NURSE_STATION:';
                     return 'ALL:';
                 }
 
@@ -2389,66 +1740,6 @@
                             }
                         }
                     }
-                }
-
-                function announceNewNurseStationCalls(queueRows) {
-                    if (!soundEnabled) return;
-                    const currentUnit = String(selectedUnit || 'ALL').trim().toUpperCase();
-                    if (currentUnit !== 'ALL' && currentUnit !== 'NURSE_STATION') return;
-                    const allDipanggil = (queueRows || []).filter((row) => row?.ns_status === 'dipanggil');
-                    if (!allDipanggil.length) return;
-
-                    const normalizedRows = allDipanggil.map((row) => {
-                        const code = String(row?.ns_loket_code || row?.called_loket_code || '').trim().toUpperCase();
-                        const label = String(row?.ns_loket_label || row?.called_loket_label || '').trim()
-                            || (code === 'NS_1' ? 'Loket 1' : (code === 'NS_2' ? 'Loket 2' : ''));
-                        return {
-                            ...row,
-                            _ns_loket_code: code,
-                            _ns_loket_label: label
-                        };
-                    });
-
-                    const loket1Row = normalizedRows
-                        .filter((r) => r._ns_loket_code === 'NS_1')
-                        .sort((a, b) => new Date(b.ns_called_at || 0).getTime() - new Date(a.ns_called_at || 0).getTime())[0] || null;
-                    const loket2Row = normalizedRows
-                        .filter((r) => r._ns_loket_code === 'NS_2')
-                        .sort((a, b) => new Date(b.ns_called_at || 0).getTime() - new Date(a.ns_called_at || 0).getTime())[0] || null;
-                    const fallbackRows = normalizedRows.filter((r) => !r._ns_loket_code.trim());
-                    const fallbackRow = fallbackRows
-                        .sort((a, b) => new Date(b.ns_called_at || 0).getTime() - new Date(a.ns_called_at || 0).getTime())[0] || null;
-
-                    const candidates = [
-                        { keySuffix: 'NS_1', row: loket1Row, loketCode: 'NS_1', loketLabel: 'Loket 1' },
-                        { keySuffix: 'NS_2', row: loket2Row, loketCode: 'NS_2', loketLabel: 'Loket 2' }
-                    ];
-                    if (fallbackRow) {
-                        candidates.push({ keySuffix: 'FALLBACK', row: fallbackRow, loketCode: 'NS_1', loketLabel: 'Loket 1' });
-                    }
-
-                    const prefix = announcementKeyPrefix();
-                    candidates.forEach((cand) => {
-                        const current = cand.row;
-                        if (!current) return;
-                        const loketCode = (cand.loketCode || '').trim().toUpperCase();
-                        const loketLabel = String(current._ns_loket_label || cand.loketLabel || 'Loket 1').trim();
-                        const key = prefix + 'NURSE_STATION:CALL:' + cand.keySuffix;
-                        const nextVal = buildNurseStationAnnouncementSignature({ ...current, ns_loket_code: loketCode, ns_loket_label: loketLabel });
-                        if (lastAnnounced[key] === nextVal) return;
-                        lastAnnounced[key] = nextVal;
-                        persistLastAnnounced();
-                        const noAntrian = String(current?.queue_no || current?.no_antrian || '').trim();
-                        const isPrioritas = isNsPriorityQueue(noAntrian);
-                        const jalur = isPrioritas ? 'Prioritas' : 'Umum';
-                        enqueueAnnouncement({
-                            unit: 'NURSE_STATION',
-                            noAntrian,
-                            jenisPasien: jalur,
-                            loketTujuan: loketCode,
-                            loketLabel
-                        });
-                    });
                 }
 
                 function sectionPrefix(unit) {
@@ -2540,20 +1831,15 @@
                 }
 
                 function renderFocusedPoliklinikDual(rows) {
-                    stopNurseDoctorRotation();
                     const currentByLoket = poliklinikCalledByLoket(rows);
                     const currentIds = new Set([currentByLoket.loket1?.id, currentByLoket.loket2?.id, currentByLoket.loket3?.id].filter(Boolean));
                     const waiting = (rows || []).filter((item) => isDisplayQueueActive(item) && !currentIds.has(item.id));
                     const singleCurrent = document.getElementById('focusedSingleCurrent');
                     const dualCurrent = document.getElementById('focusedPoliklinikDual');
                     const farmasiDual = document.getElementById('focusedFarmasiDual');
-                    const nursePanel = document.getElementById('focusedNurseStationPanel');
-                    const nurseCard = document.getElementById('focusedCurrentNurseCard');
 
                     singleCurrent.classList.add('hidden');
                     farmasiDual.classList.add('hidden');
-                    nursePanel.classList.add('hidden');
-                    nurseCard.classList.add('hidden');
                     dualCurrent.classList.remove('hidden');
                     document.getElementById('focusedUnit').textContent = unitNames.POLIKLINIK;
                     document.getElementById('focusedNextTitle').textContent = 'Daftar Antrean Selanjutnya';
@@ -2583,17 +1869,12 @@
                 }
 
                 function renderFocusedFarmasiDual(rows) {
-                    stopNurseDoctorRotation();
                     const singleCurrent = document.getElementById('focusedSingleCurrent');
                     const farmasiDual = document.getElementById('focusedFarmasiDual');
                     const poliklinikDual = document.getElementById('focusedPoliklinikDual');
-                    const nursePanel = document.getElementById('focusedNurseStationPanel');
-                    const nurseCard = document.getElementById('focusedCurrentNurseCard');
 
                     singleCurrent.classList.add('hidden');
                     poliklinikDual.classList.add('hidden');
-                    nursePanel.classList.add('hidden');
-                    nurseCard.classList.add('hidden');
                     farmasiDual.classList.remove('hidden');
                     document.getElementById('focusedUnit').textContent = unitNames.FARMASI;
                     document.getElementById('focusedCurrentPanel').className = 'farmasi-light farmasi-focused-shell lg:w-full flex flex-col p-2 md:p-3';
@@ -2611,8 +1892,6 @@
                     if (!showAll) {
                         return;
                     }
-
-                    stopNurseDoctorRotation();
 
                     document.querySelectorAll('.display-section').forEach(section => {
                         const unit = section.dataset.sectionUnit;
@@ -2641,17 +1920,10 @@
                         renderFocusedFarmasiDual(rows);
                         return;
                     }
-                    if (unit === 'NURSE_STATION') {
-                        renderNurseStationDisplay(rows, getDefaultDoctorRows());
-                        return;
-                    }
 
-                    stopNurseDoctorRotation();
                     document.getElementById('focusedSingleCurrent').classList.remove('hidden');
                     document.getElementById('focusedPoliklinikDual').classList.add('hidden');
                     document.getElementById('focusedFarmasiDual').classList.add('hidden');
-                    document.getElementById('focusedNurseStationPanel').classList.add('hidden');
-                    document.getElementById('focusedCurrentNurseCard').classList.add('hidden');
                     const focusedSingleTitle = document.getElementById('focusedSingleTitle');
                     const called = (rows || []).filter(a => a.status_norm === 'dipanggil');
                     const queued = (rows || []).filter(a => a.status_norm === 'terdaftar');
@@ -2798,11 +2070,6 @@
 
                 async function loadAntrian() {
                     if (!displayAccessGranted) return;
-                    if (selectedUnit === 'NURSE_STATION') {
-                        await loadNurseStationDisplay();
-                        setSectionVisibility();
-                        return;
-                    }
                     try {
                         const baseSelectColumns = 'id,unit,no_antrian,nama_pasien,poli_tujuan,status,loket_tujuan,jenis_pasien,waktu_panggil,created_at';
                         let antrianData = null;
@@ -2883,12 +2150,6 @@
                     displayRealtimeChannel = supabaseClient
                         .channel('public:antrian_display')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'antrian' }, () => scheduleLoadAntrian())
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'pasien' }, () => {
-                            if (selectedUnit === 'NURSE_STATION') scheduleLoadAntrian();
-                        })
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'poli_doctor_status' }, () => {
-                            if (selectedUnit === 'NURSE_STATION') scheduleLoadAntrian();
-                        })
                         .subscribe();
                 }
 
@@ -3058,14 +2319,6 @@
                     displayPickPoliklinikBtn.addEventListener('click', async () => {
                         if (!displayAccessGranted) return;
                         if (!lockDisplayUnit('POLIKLINIK')) return;
-                        await startDisplayRuntime();
-                    });
-                }
-
-                if (displayPickNurseStationBtn) {
-                    displayPickNurseStationBtn.addEventListener('click', async () => {
-                        if (!displayAccessGranted) return;
-                        if (!lockDisplayUnit('NURSE_STATION')) return;
                         await startDisplayRuntime();
                     });
                 }
