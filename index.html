@@ -9,19 +9,9 @@
                 <title>SIM-AMI - Pendaftaran</title>
                 <script src="https://cdn.tailwindcss.com"></script>
                 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-                <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-                <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
                 <link rel="stylesheet" href="assets/css/app.css">
-                <link rel="stylesheet" href="assets/css/general-consent.css">
-                <link rel="stylesheet" href="assets/css/triase-ugd.css">
-                <link rel="stylesheet" href="assets/css/ugd-assessment.css">
-                <link rel="stylesheet" href="assets/css/perawat-dashboard.css">
-                <link rel="stylesheet" href="assets/css/dokter-dashboard.css">
-                <link rel="stylesheet" href="assets/css/nurse-station-dashboard.css">
-            <link rel="stylesheet" href="assets/css/poli-dashboard.css?v=20260810-eressep-shortcut">
-            <link rel="stylesheet" href="assets/css/poli-doctor-settings.css">
-            <link rel="stylesheet" href="assets/css/assessment.css?v=20260812-assessment-opsib-ui">
-            <link rel="stylesheet" href="assets/css/assessment-print.css?v=20260812-assessment-opsib-print">
+                <link rel="stylesheet" href="assets/css/poli-dashboard.css?v=20260810-eressep-shortcut">
+                <link rel="stylesheet" href="assets/css/poli-doctor-settings.css">
                 <link rel="stylesheet" href="assets/css/print.css?v=20260810-ticket-80x60-fit">
             </head>
             <body class="min-h-screen antialiased text-slate-900 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_28%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.16),_transparent_32%),linear-gradient(135deg,_#ecfeff_0%,_#eff6ff_42%,_#f8fafc_100%)]">
@@ -1331,17 +1321,11 @@
                     </div>
                 </div>
 
-                <script src="assets/js/utils.js"></script>
-                <script src="assets/js/queue-loket-utils.js"></script>
-                <script src="assets/js/ugd-assessment.js"></script>
-                <script src="assets/js/assessment-schemas.js?v=20260812-assessment-schemas-opsib"></script>
-                <script src="assets/js/assessment-engine.js?v=20260812-assessment-engine-opsib"></script>
-                <script src="assets/js/perawat-dashboard.js"></script>
-                <script src="assets/js/dokter-dashboard.js"></script>
-                <script src="assets/js/nurse-station-dashboard.js?v=20260804-ns-hotfix-1"></script>
-                <script src="assets/js/simami-config.js?v=20260810-eressep-config"></script>
-            <script src="assets/js/poli-dashboard.js?v=20260810-eressep-no-toolbar"></script>
-            <script src="assets/js/poli-doctor-settings.js"></script>
+                <script defer src="assets/js/utils.js"></script>
+                <script defer src="assets/js/queue-loket-utils.js"></script>
+                <script defer src="assets/js/simami-config.js?v=20260810-eressep-config"></script>
+                <script defer src="assets/js/poli-dashboard.js?v=20260810-eressep-no-toolbar"></script>
+                <script defer src="assets/js/poli-doctor-settings.js"></script>
                 <script>
                     document.addEventListener('DOMContentLoaded', function() {
                         const globalLoadingShell = document.getElementById('globalLoadingShell');
@@ -1353,6 +1337,37 @@
                         let loadingRevealTimer = null;
                         let loadingHideTimer = null;
                         let loadingStartAt = 0;
+
+                        const LAZY_SCRIPT_SRC = {
+                            xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+                            jsbarcode: 'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js'
+                        };
+                        const lazyScriptPromises = new Map();
+                        function ensureScript(key) {
+                            if (!lazyScriptPromises.has(key)) {
+                                const src = LAZY_SCRIPT_SRC[key];
+                                lazyScriptPromises.set(key, new Promise((resolve, reject) => {
+                                    const script = document.createElement('script');
+                                    script.src = src;
+                                    script.async = true;
+                                    script.onload = () => resolve();
+                                    script.onerror = () => {
+                                        lazyScriptPromises.delete(key);
+                                        reject(new Error('Gagal memuat pustaka ' + key));
+                                    };
+                                    document.head.appendChild(script);
+                                }));
+                            }
+                            return lazyScriptPromises.get(key);
+                        }
+                        function drawBarcode(selector, value, options) {
+                            const render = () => JsBarcode(selector, value, options);
+                            if (typeof JsBarcode === 'function') {
+                                render();
+                                return;
+                            }
+                            ensureScript('jsbarcode').then(() => { try { render(); } catch (_e) {} }).catch(() => {});
+                        }
 
                         function updateLoadingBar(progress) {
                             if (!globalLoadingBar) return;
@@ -2197,7 +2212,7 @@
                                 document.getElementById('sticker_jk').textContent = payload.jenis_kelamin || '-';
                                 document.getElementById('sticker_waktu').textContent = payload.waktu_daftar || '-';
                                 document.getElementById('sticker_no_rm').textContent = payload.no_rm || '-';
-                                JsBarcode('#barcode', payload.no_rm || '-', {
+                                drawBarcode('#barcode', payload.no_rm || '-', {
                                     format: 'CODE128',
                                     width: 1,
                                     height: 20,
@@ -2214,7 +2229,7 @@
                                 document.getElementById('wristband_no_rm').textContent = payload.no_rm || '-';
                                 document.getElementById('wristband_no_registrasi').textContent = payload.no_registrasi || '-';
                                 document.getElementById('wristband_no_antrian').textContent = payload.no_antrian || '-';
-                                JsBarcode('#wristband_barcode', payload.no_rm || '-', {
+                                drawBarcode('#wristband_barcode', payload.no_rm || '-', {
                                     format: 'CODE128',
                                     width: 1,
                                     height: 24,
@@ -2633,6 +2648,15 @@
                                 if (!pageSize) return;
 
                                 lockPrintState();
+
+                                if ((modeKey === 'barcode' || modeKey === 'wristband' || modeKey === 'nurse-station-ticket') && typeof JsBarcode !== 'function') {
+                                    try {
+                                        await ensureScript('jsbarcode');
+                                        populateBarcodeTemplate(lastRegisteredPrintPayload);
+                                        populateWristbandTemplate(lastRegisteredPrintPayload);
+                                        populateNurseStationTicketTemplate(lastRegisteredPrintPayload);
+                                    } catch (_e) {}
+                                }
 
                                 if (modeKey === 'nurse-station-ticket') {
                                     const currentUnit = String(lastRegisteredPrintPayload.unit || '').trim().toUpperCase();
@@ -5076,26 +5100,7 @@
                                     if (!session) return;
                                     await loadAdminProfile(session);
                                     await ensureStaffIdentity();
-                                    await detectQueueRoutingColumns();
-                                    await detectQueueProcessingColumns();
-                                    await detectFarmasiQueueColumns();
-                                    await detectPoliExamColumns();
-                                    await detectAlamatColumn();
-                                    await detectTeleponColumn();
-                                    await detectPendidikanColumn();
-                                    await detectPekerjaanColumn();
-                                    await detectStatusPerkawinanColumn();
-                                    await detectSukuColumn();
-                                    syncPatientEditOptionLists();
-                                    await detectPetugasInputColumn();
-                                    await detectPetugasPoliColumn();
-                                    await detectRiwayatLinkColumn();
-                                    await detectNoRegistrasiColumn();
-                                    await detectNurseStationDataColumn();
-                                    await detectTriaseDraftColumn();
-                                    await detectGeneralConsentColumn();
-                                    await detectBatalBerobatColumn();
-                                    await detectTriaseUgdDraftsTable();
+                                    await detectDashboardColumns();
                                     showView(isPerawatRole()
                                         ? 'perawat_dashboard'
                                         : (isDokterRole()
@@ -5106,10 +5111,13 @@
                                                 ? 'poli_dashboard'
                                                 : (canAccessDraftTriaseView() ? 'draft_triase' : (canAccessPendaftaranView() ? 'pendaftaran' : 'rekap'))))));
                                     if (!isPetugasPoliRole()) {
-                                        await initForm();
-                                        await loadQueueControls();
-                                        await refreshStats();
-                                        await r_reloadToFirstPage();
+                                        if (!isFarmasiControlRole() && !isPendaftaranRole()) {
+                                            await initForm();
+                                        }
+                                        await Promise.all([loadQueueControls(), refreshStats()]);
+                                        if (!viewRekap.classList.contains('hidden')) {
+                                            await r_reloadToFirstPage();
+                                        }
                                     }
                                     if (canAccessDraftTriaseView()) {
                                         await dt_reloadDraftTriaseList();
@@ -5711,6 +5719,42 @@
                                     }
                                 } catch (err) {
                                     triaseUgdDraftsTableAvailable = false;
+                                }
+                            }
+
+                            // Deteksi kolom dijalankan paralel; mode antrean hanya butuh kolom tabel antrian.
+                            async function detectDashboardColumns() {
+                                const queueOnly = isFarmasiControlRole() || isPendaftaranRole();
+                                const tasks = [
+                                    detectQueueRoutingColumns(),
+                                    detectQueueProcessingColumns(),
+                                    detectFarmasiQueueColumns()
+                                ];
+                                if (!queueOnly) {
+                                    tasks.push(
+                                        detectPoliExamColumns(),
+                                        detectAlamatColumn(),
+                                        detectTeleponColumn(),
+                                        detectPendidikanColumn(),
+                                        detectPekerjaanColumn(),
+                                        detectStatusPerkawinanColumn(),
+                                        detectSukuColumn(),
+                                        detectPetugasInputColumn(),
+                                        detectPetugasPoliColumn(),
+                                        detectRiwayatLinkColumn(),
+                                        detectNoRegistrasiColumn(),
+                                        detectNurseStationDataColumn(),
+                                        detectTriaseDraftColumn(),
+                                        detectGeneralConsentColumn(),
+                                        detectBatalBerobatColumn(),
+                                        detectTriaseUgdDraftsTable()
+                                    );
+                                }
+                                await Promise.all(tasks.map((task) => Promise.resolve(task).catch((err) => {
+                                    console.warn('Deteksi kolom dilewati:', err);
+                                })));
+                                if (!queueOnly) {
+                                    syncPatientEditOptionLists();
                                 }
                             }
 
@@ -9066,6 +9110,7 @@
                                         throw new Error('Tidak ada data untuk diexport sesuai filter saat ini.');
                                     }
 
+                                    await ensureScript('xlsx');
                                     if (typeof XLSX === 'undefined') {
                                         throw new Error('Library export Excel tidak tersedia.');
                                     }
@@ -10943,31 +10988,16 @@
 
                                     await loadAdminProfile(session);
                                     await ensureStaffIdentity();
-                                    await detectQueueRoutingColumns();
-                                    await detectQueueProcessingColumns();
-                                    await detectFarmasiQueueColumns();
-                                    await detectPoliExamColumns();
-                                    await detectAlamatColumn();
-                                    await detectTeleponColumn();
-                                    await detectPendidikanColumn();
-                                    await detectPekerjaanColumn();
-                                    await detectStatusPerkawinanColumn();
-                                    await detectSukuColumn();
-                                    syncPatientEditOptionLists();
-                                    await detectPetugasInputColumn();
-                                    await detectPetugasPoliColumn();
-                                    await detectRiwayatLinkColumn();
-                                    await detectNoRegistrasiColumn();
-                                    await detectNurseStationDataColumn();
-                                    await detectTriaseDraftColumn();
-                                    await detectGeneralConsentColumn();
-                                    await detectBatalBerobatColumn();
+                                    await detectDashboardColumns();
                                     showView(isNurseStationRole() ? 'nurse_station_dashboard' : (isPetugasPoliRole() ? 'poli_dashboard' : (canAccessPendaftaranView() ? 'pendaftaran' : 'rekap')));
                                     if (!isPetugasPoliRole()) {
-                                        await initForm();
-                                        await loadQueueControls();
-                                        await refreshStats();
-                                        await r_reloadToFirstPage();
+                                        if (!isFarmasiControlRole() && !isPendaftaranRole()) {
+                                            await initForm();
+                                        }
+                                        await Promise.all([loadQueueControls(), refreshStats()]);
+                                        if (!viewRekap.classList.contains('hidden')) {
+                                            await r_reloadToFirstPage();
+                                        }
                                     }
                                     appendStaffActivity('restore_dashboard_session', { session: 'restore' });
                                 });
