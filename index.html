@@ -1709,6 +1709,7 @@
                             let queueProcessingColumnsAvailable = true;
                             let farmasiQueueColumnsAvailable = true;
                             let farmasiControlRows = [];
+let farmasiCallBusy = false;
                             let farmasiTicketOptionsSignature = null;
                             let poliExamColumnsAvailable = true;
                             let currentPoliExamVisitId = '';
@@ -3313,7 +3314,7 @@
                                 const isFarmasi = isFarmasiControlRole();
                                 const isFarmasi2 = isFarmasi && getCurrentFarmasiLoket() === 'FARMASI_2';
                                 const headerRoleLabel = isFarmasi ? (isFarmasi2 ? 'Pengambilan' : 'Penyerahan') : roleLabel;
-                                const headerLoketLabel = isFarmasi ? (isFarmasi2 ? 'Loket 1' : '-') : loketLabel;
+                                const headerLoketLabel = isFarmasi ? (isFarmasi2 ? 'Loket 2' : '-') : loketLabel;
 
                                 adminNameDisplay.textContent = namaAdmin;
                                 adminRoleDisplay.textContent = headerRoleLabel;
@@ -4345,7 +4346,7 @@
                                 if (skipFarmasiBtn) skipFarmasiBtn.disabled = !hasActiveCall;
                                 if (farmasi2ActiveHint) {
                                     farmasi2ActiveHint.textContent = hasActiveCall
-                                        ? `Sedang dipanggil: ${activeCalled.no_antrian || '-'} • ${String(activeCalled.nama_pasien || '').trim() || 'Tanpa nama'}.`
+                                        ? `Sedang dipanggil: ${activeCalled.no_antrian || '-'} • ${String(activeCalled.nama_pasien || '').trim() || 'Tanpa nama'}. Selesaikan dulu sebelum memanggil pasien berikutnya.`
                                         : 'Belum ada pasien dipanggil. Pilih pasien berstatus "Siap Diambil" lalu tekan Panggil.';
                                 }
 
@@ -4402,7 +4403,7 @@
                                         </div>`
                                         : '';
                                     const callButton = isFarmasi2 && category
-                                        ? `<button type="button" data-farmasi-action="call" data-farmasi-id="${escapeHtml(String(item.id || ''))}" class="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_42%,_#047857_100%)] px-4 py-2 text-sm font-extrabold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40" ${progress === 'SIAP' && statusValue === 'menunggu' ? '' : 'disabled'}>Panggil</button>`
+                                        ? `<button type="button" data-farmasi-action="call" data-farmasi-id="${escapeHtml(String(item.id || ''))}" class="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[linear-gradient(135deg,_#059669_0%,_#0f766e_42%,_#047857_100%)] px-4 py-2 text-sm font-extrabold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40" ${progress === 'SIAP' && statusValue === 'menunggu' && !hasActiveCall ? '' : 'disabled'}>Panggil</button>`
                                         : '';
                                     return `<div class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 md:flex-row md:items-center md:justify-between">
                                         <div class="min-w-0">
@@ -4544,6 +4545,8 @@
                             }
 
                             async function callFarmasiQueueRow(rowId, buttonEl) {
+                                if (farmasiCallBusy) return;
+                                farmasiCallBusy = true;
                                 const originalText = buttonEl ? buttonEl.textContent : '';
                                 if (buttonEl) {
                                     buttonEl.disabled = true;
@@ -4571,30 +4574,20 @@
                                     const { data: calledRows, error: calledError } = await withTimeout(
                                         supabaseClient
                                             .from('antrian')
-                                            .select('id')
+                                            .select('id,no_antrian')
                                             .gte('created_at', startISO)
                                             .lte('created_at', endISO)
                                             .eq('unit', 'FARMASI')
                                             .eq('status', 'dipanggil')
-                                            .order('created_at', { ascending: false })
+                                            .order('waktu_panggil', { ascending: false })
                                             .limit(50),
                                         15000,
                                         'Cek antrean dipanggil'
                                     );
                                     if (calledError) throw new Error(calledError.message);
-                                    const previousIds = (calledRows || [])
-                                        .map((item) => item.id)
-                                        .filter((id) => id && String(id) !== String(target.id));
-                                    if (previousIds.length > 0) {
-                                        const completeRes = await withTimeout(
-                                            supabaseClient
-                                                .from('antrian')
-                                                .update(buildQueueCompletionPayload('selesai'))
-                                                .in('id', previousIds),
-                                            15000,
-                                            'Selesaikan panggilan sebelumnya'
-                                        );
-                                        if (completeRes?.error) throw new Error(completeRes.error.message);
+                                    const activeCall = (calledRows || []).find((item) => item && String(item.id) !== String(target.id)) || null;
+                                    if (activeCall) {
+                                        throw new Error(`Selesaikan panggilan ${activeCall.no_antrian || ''} terlebih dahulu sebelum memanggil pasien berikutnya.`.replace(/\s+/g, ' '));
                                     }
 
                                     const callPayload = buildQueueCallPayload({ status: 'dipanggil' });
@@ -4634,6 +4627,7 @@
                                 } catch (err) {
                                     alert('Gagal memanggil antrean Farmasi: ' + (err?.message || String(err)));
                                 } finally {
+                                    farmasiCallBusy = false;
                                     if (!stateUpdated && buttonEl) {
                                         buttonEl.disabled = false;
                                         buttonEl.textContent = originalText;
