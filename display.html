@@ -101,18 +101,9 @@
             background: linear-gradient(160deg, #e0f2fe 0%, #f4fbff 45%, #ffffff 100%);
         }
 
-        #displayAppShell:not(.hidden) {
+        body.farmasi-mode #displayAppShell:not(.hidden) {
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-        }
-
-        #focusedDisplay {
-            flex: 1 1 0%;
-            min-height: 0;
-        }
-
-        body.farmasi-mode #displayAppShell:not(.hidden) {
             height: 100vh;
             min-height: 0;
             overflow: hidden;
@@ -459,7 +450,7 @@
         </section>
     </div>
 
-    <div id="focusedDisplay" class="hidden min-h-0 flex-1">
+    <div id="focusedDisplay" class="hidden h-[calc(100vh-96px)] lg:h-[calc(100vh-48px)]">
         <div class="flex h-full flex-col lg:flex-row">
             <div id="focusedCurrentPanel" class="lg:w-2/3 flex flex-col items-center justify-center p-8 bg-gradient-to-br from-emerald-950/80 to-blue-950/80">
                 <div id="focusedSingleCurrent" class="flex flex-col items-center justify-center">
