@@ -259,10 +259,130 @@
             justify-content: center;
             font-size: clamp(0.85rem, 1vw, 1.15rem);
         }
+
+        /* Callout nomor panggilan layar penuh (hanya opacity + transform, tanpa blur/loop JS) */
+        #callAnnouncementOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(1rem, 4vw, 4rem);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            contain: layout paint;
+            transition: opacity 150ms ease, visibility 0s linear 150ms;
+        }
+        #callAnnouncementOverlay.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 180ms ease, visibility 0s linear 0s;
+        }
+        #callAnnouncementOverlay.callout-light {
+            background: linear-gradient(160deg, #e0f2fe 0%, #f4fbff 45%, #ffffff 100%);
+        }
+        #callAnnouncementOverlay.callout-dark {
+            background: linear-gradient(160deg, #0f172a 0%, #1e293b 45%, #172554 100%);
+        }
+        #callAnnouncementCard {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.75rem, 2.5vh, 2rem);
+            box-sizing: border-box;
+            width: min(88vw, 1400px);
+            max-height: 92vh;
+            padding: clamp(1.5rem, 4vh, 3.5rem) clamp(1.5rem, 5vw, 4.5rem);
+            border-radius: clamp(1.5rem, 3vw, 3rem);
+            text-align: center;
+            transform: scale(0.94);
+            transition: transform 180ms ease-out;
+            will-change: transform;
+        }
+        #callAnnouncementOverlay.is-visible #callAnnouncementCard {
+            transform: scale(1);
+        }
+        #callAnnouncementOverlay.callout-light #callAnnouncementCard {
+            background: #ffffff;
+            border: 2px solid #bae6fd;
+            box-shadow: 0 24px 60px -30px rgba(2, 132, 199, 0.45);
+        }
+        #callAnnouncementOverlay.callout-dark #callAnnouncementCard {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.6);
+        }
+        .callout-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.5rem, 1.2vw, 1.25rem);
+        }
+        .callout-pill,
+        .callout-unit,
+        .callout-loket {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .callout-pill,
+        .callout-unit {
+            padding: clamp(0.5rem, 1.2vh, 0.9rem) clamp(1.2rem, 2.6vw, 2.4rem);
+        }
+        .callout-pill {
+            font-size: clamp(1rem, 2.2vw, 2.4rem);
+        }
+        .callout-unit {
+            font-size: clamp(0.85rem, 1.8vw, 2rem);
+        }
+        .callout-number {
+            font-size: clamp(4rem, min(24vw, 42vh), 34rem);
+            line-height: 0.9;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+        .callout-loket {
+            padding: clamp(0.5rem, 1.2vh, 0.9rem) clamp(1.4rem, 3vw, 2.8rem);
+            font-size: clamp(1rem, 2.4vw, 2.6rem);
+        }
+        #callAnnouncementOverlay.callout-light .callout-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        #callAnnouncementOverlay.callout-light .callout-unit,
+        #callAnnouncementOverlay.callout-light .callout-loket {
+            background: #059669;
+            color: #ffffff;
+        }
+        #callAnnouncementOverlay.callout-light .callout-number {
+            color: #0c4a6e;
+        }
+        #callAnnouncementOverlay.callout-dark .callout-pill {
+            background: rgba(255, 255, 255, 0.12);
+            color: #a7f3d0;
+        }
+        #callAnnouncementOverlay.callout-dark .callout-unit,
+        #callAnnouncementOverlay.callout-dark .callout-loket {
+            background: #10b981;
+            color: #052e16;
+        }
+        #callAnnouncementOverlay.callout-dark .callout-number {
+            color: #fde68a;
+        }
     </style>
     <script src="assets/js/queue-loket-utils.js"></script>
     <!-- Sistem Suara Antrian -->
-    <script src="js/queue-sound.js?v=20260810-zero-digit-read-2-ttsfallback"></script>
+    <script src="js/queue-sound.js?v=20261229-farmasi-loket-1"></script>
 </head>
 <body class="bg-gradient-to-br from-emerald-950 to-blue-950 min-h-screen antialiased">
     <div id="displayAuthScreen" class="min-h-screen px-4 py-5 md:px-8 md:py-8">
@@ -563,6 +683,17 @@
     </div>
     </div>
 
+    <div id="callAnnouncementOverlay" aria-hidden="true">
+        <div id="callAnnouncementCard">
+            <div class="callout-top">
+                <span class="callout-pill">PANGGILAN</span>
+                <span id="callAnnouncementUnit" class="callout-unit">FARMASI</span>
+            </div>
+            <div id="callAnnouncementNumber" class="callout-number">-</div>
+            <div id="callAnnouncementLoket" class="callout-loket">LOKET 1</div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const SUPABASE_URL = 'https://rlxztgkiycrdbollichk.supabase.co';
@@ -589,6 +720,12 @@
                 const displayPickFarmasiBtn = document.getElementById('displayPickFarmasiBtn');
                 const displayPickPoliklinikBtn = document.getElementById('displayPickPoliklinikBtn');
                 const displayPickNurseStationBtn = document.getElementById('displayPickNurseStationBtn');
+                const callAnnouncementOverlay = document.getElementById('callAnnouncementOverlay');
+                const callAnnouncementUnit = document.getElementById('callAnnouncementUnit');
+                const callAnnouncementNumber = document.getElementById('callAnnouncementNumber');
+                const callAnnouncementLoket = document.getElementById('callAnnouncementLoket');
+                const CALLOUT_SAFETY_MS = 15000;
+                let callAnnouncementSafetyTimer = null;
                 
                 let selectedUnit = 'ALL';
                 let displayLockedUnit = null;
@@ -788,6 +925,7 @@
                     lastNurseDoctorSignature = '';
                     speechQueue.length = 0;
                     speechBusy = false;
+                    hideCallAnnouncement();
                     setSyncStatus('Sinkron: login diperlukan', 'ok');
                 }
 
@@ -1708,6 +1846,7 @@
 
                 function setSoundEnabled(nextValue) {
                     soundEnabled = !!nextValue;
+                    if (!soundEnabled) hideCallAnnouncement();
                     if (window.queueSound && typeof window.queueSound.toggleSound === 'function') {
                         window.queueSound.toggleSound(soundEnabled);
                     }
@@ -1941,6 +2080,65 @@
                     await speakTextRemote(safeText);
                 }
 
+                function formatCalloutUnitLabel(unit) {
+                    const value = String(unit || '').trim().toUpperCase();
+                    if (value === 'NURSE_STATION') return 'NURSE STATION';
+                    if (value === 'FARMASI') return 'FARMASI';
+                    if (value === 'POLIKLINIK') return 'POLIKLINIK';
+                    return value || 'ANTREAN';
+                }
+
+                function formatCalloutLoketLabel(item) {
+                    const unit = String(item?.unit || '').trim().toUpperCase();
+                    if (unit === 'FARMASI') return 'Loket 1';
+                    if (unit === 'NURSE_STATION') {
+                        const label = String(item?.loketLabel || '').trim();
+                        if (label) return label;
+                        const code = String(item?.loketTujuan || '').trim().toUpperCase();
+                        return code === 'NS_2' ? 'Loket 2' : 'Loket 1';
+                    }
+                    const code = String(item?.loketTujuan || '').trim().toUpperCase();
+                    if (!code) return '';
+                    if (window.queueLoketUtils && typeof window.queueLoketUtils.formatLabel === 'function') {
+                        return window.queueLoketUtils.formatLabel(code, { unit: 'POLIKLINIK' });
+                    }
+                    return 'Loket ' + code.replace(/_/g, ' ');
+                }
+
+                function showCallAnnouncement(item) {
+                    if (!callAnnouncementOverlay) return;
+                    const noAntrian = String(item?.noAntrian || item?.no_antrian || '').trim().toUpperCase();
+                    if (!noAntrian) return;
+                    if (callAnnouncementSafetyTimer) {
+                        window.clearTimeout(callAnnouncementSafetyTimer);
+                        callAnnouncementSafetyTimer = null;
+                    }
+                    const unit = String(item?.unit || '').trim().toUpperCase();
+                    const isFarmasi = unit === 'FARMASI';
+                    if (callAnnouncementUnit) callAnnouncementUnit.textContent = formatCalloutUnitLabel(unit);
+                    if (callAnnouncementNumber) callAnnouncementNumber.textContent = noAntrian;
+                    const loketLabel = formatCalloutLoketLabel(item);
+                    if (callAnnouncementLoket) {
+                        callAnnouncementLoket.textContent = loketLabel;
+                        callAnnouncementLoket.style.display = loketLabel ? '' : 'none';
+                    }
+                    callAnnouncementOverlay.classList.toggle('callout-light', isFarmasi);
+                    callAnnouncementOverlay.classList.toggle('callout-dark', !isFarmasi);
+                    callAnnouncementOverlay.classList.add('is-visible');
+                    callAnnouncementOverlay.setAttribute('aria-hidden', 'false');
+                    callAnnouncementSafetyTimer = window.setTimeout(() => hideCallAnnouncement(), CALLOUT_SAFETY_MS);
+                }
+
+                function hideCallAnnouncement() {
+                    if (callAnnouncementSafetyTimer) {
+                        window.clearTimeout(callAnnouncementSafetyTimer);
+                        callAnnouncementSafetyTimer = null;
+                    }
+                    if (!callAnnouncementOverlay) return;
+                    callAnnouncementOverlay.classList.remove('is-visible');
+                    callAnnouncementOverlay.setAttribute('aria-hidden', 'true');
+                }
+
                 function enqueueAnnouncement(payload) {
                     if (!soundEnabled) return;
                     if (typeof payload === 'string') {
@@ -1974,6 +2172,8 @@
                     if (speechQueue.length === 0) return;
                     speechBusy = true;
                     const nextItem = speechQueue.shift();
+                    const calloutItem = nextItem && typeof nextItem === 'object' && (nextItem.noAntrian || nextItem.no_antrian) ? nextItem : null;
+                    if (calloutItem) showCallAnnouncement(calloutItem);
                     try {
                         if (nextItem && typeof nextItem === 'object') {
                             const unit = String(nextItem.unit || '').trim().toUpperCase();
@@ -2009,6 +2209,7 @@
                             await speakText(nextItem);
                         }
                     } finally {
+                        if (calloutItem) hideCallAnnouncement();
                         speechBusy = false;
                         scheduleDrainSpeechQueueSoon();
                     }
@@ -2064,7 +2265,7 @@
                         return `Perhatian. Nomor antrean ${spokenCode}. ${jalur}${loketText}`;
                     }
                     if (normalizedUnit === 'FARMASI') {
-                        return `Perhatian. Nomor antrean Farmasi ${spokenCode}.`;
+                        return `Perhatian. Nomor antrean Farmasi ${spokenCode}. Menuju Loket 1.`;
                     }
                     return `Perhatian. Nomor antrean ${spokenCode}.`;
                 }
