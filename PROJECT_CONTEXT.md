@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT - SIM-AMI (Sistem Informasi Manajemen Aji Muhammad Idris)
 
 > Dokumen ini ditulis untuk akun TRAE berikutnya agar langsung bisa onboarding dan melanjutkan perubahan tanpa mempelajari dari nol.
-> Terakhir diperbarui: 2026-12-23
+> Terakhir diperbarui: 2026-12-29
 
 ---
 
@@ -19,8 +19,8 @@
 | Frontend UI  | **HTML Vanilla + Tailwind via CDN (JIT inline class) + Vanilla JS**      |
 | Koneksi DB   | **Supabase JS Client v2 (unpkg CDN)** dengan RLS + Storage               |
 | Realtime     | Supabase Realtime (antrian, pasien, poli dokter) + polling fallback      |
-| Barcode      | **JsBarcode 3.11.6 (CDN)** → dicetak thermal 80mm / 90mm                 |
-| Export Excel | **SheetJS / xlsx 0.18.5 (CDN)** → Rekap pasien harian / per periode      |
+| Barcode      | **JsBarcode 3.11.6 (CDN, dimuat on-demand via `ensureScript('jsbarcode')`)** → dicetak thermal 80mm / 90mm |
+| Export Excel | **SheetJS / xlsx 0.18.5 (CDN, dimuat on-demand via `ensureScript('xlsx')`)** → Rekap pasien harian / per periode |
 | Audio        | Engine suara panggilan lokal berbasis potongan MP3 (`js/queue-sound.js`) |
 | Cetak        | Browser Print API (`window.print()`) + `@media print` di `assets/css/print.css` |
 | Struktur data (DB) | Tabel `pasien` utama + JSONB opsional: `nurse_station_data`, `poli_service_data`, `batal_berobat_data`, `general_consent_data`, `triase_ugd_data` |
@@ -35,7 +35,7 @@
 | File                               | Isinya                                                                                                                                             |
 |------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `index.html`                       | **App utama SPA**. Mode queue-only (§15J): panel petugas loket = login + 3 kartu statistik + panel "Panel Antrean" (grid tombol kotak: Next / Panggil Prioritas / Next Prioritas / Panggil Ulang / Lewati). Form pendaftaran (#registrationPanelWrap) disembunyikan permanen; markup lama (rekap, cetak, consent, triase) tetap di DOM tapi tidak dipakai. |
-| `display.html`                     | **Display antrean publik ruang tunggu (NURSE_STATION / FARMASI / POLIKLINIK / ALL mode)**. Punya audio engine panggilan + rotasi kartu dokter poli. |
+| `display.html`                     | **Display antrean publik ruang tunggu (FARMASI / POLIKLINIK / ALL mode; mode NURSE_STATION dihapus 2026-12-29)**. Punya audio engine panggilan + callout lintas layar. |
 | `assets/css/print.css`             | Semua rule `@media print` untuk mode cetak (barcode sticker, gelang/tiket UGD, slip nurse station, general consent, triase).                      |
 | `assets/js/utils.js`               | **JANGAN DIUBAH SEENAKNYA**: `computeAgeYears`, `parseLocalDateValue`, `computeDetailedAgeParts`, **`formatDetailedAge` (asli, bukan yang inline!)**, `formatDateSlash`, `formatLocalDateTime`, `escapeHtml`. |
 | `assets/js/poli-dashboard.js`      | Worklist poli, flow dokter panggil pasien poli, batal filter (hanya menampilkan pasien nurse station status "selesai").                            |
@@ -142,11 +142,11 @@ Sebelumnya suara panggilan Farmasi bisa keluar di display Poliklinik dan sebalik
 - `selectedUnit` mempengaruhi filter announcement:
   - Mode `FARMASI` → hanya announce loket Farmasi 1 / 2.
   - Mode `POLIKLINIK` → hanya announce loket A / B / C.
-  - Mode `NURSE_STATION` → hanya announce `ns_status === 'dipanggil'`.
   - Mode `ALL` → announce SEMUA (digunakan untuk display gabungan jika perlu).
-- `lastAnnounced` diberi **prefix key per mode aktif** (`FARMASI:FARMASI:1`, `POLIKLINIK:POLIKLINIK:A`, `ALL:FARMASI:1`, `NURSE_STATION:NURSE_STATION:CURRENT`). Jangan hapus prefix ini!
+  - ~~Mode `NURSE_STATION`~~ → sudah dihapus dari `display.html` 2026-12-29 (§15N); mode display aktif hanya `FARMASI` / `POLIKLINIK` / `ALL`.
+- `lastAnnounced` diberi **prefix key per mode aktif** (`FARMASI:FARMASI:1`, `POLIKLINIK:POLIKLINIK:A`, `ALL:FARMASI:1`). Jangan hapus prefix ini!
 
-### Kalimat Panggilan Nurse Station
+### Kalimat Panggilan Nurse Station (warisan engine suara; tidak lagi dipanggil `display.html`)
 Format suara final yang disepakati user:
 
 ```
@@ -168,9 +168,11 @@ Contoh:
 
 ---
 
-## 8. Display Nurse Station Split Layout (FIX 2026-08-07)
+## 8. Display Nurse Station Split Layout (FIX 2026-08-07) — DIHAPUS 2026-12-29
 
-User request "antrian dan dokter poli 50:50", dokter poli terlihat jelas dari jauh. Layout final di `display.html`:
+> **Status 2026-12-29:** seluruh mode/layout Nurse Station (panel dokter poli, `#focusedNurseStationPanel`, `#nsDualLoketRow`, `#focusedCurrentNurseCard`, CSS `.nurse-doctor-*`, helper/rotasi/announce NS, subscription `pasien` & `poli_doctor_status`) sudah dihapus dari `display.html` — lihat §15N. Bagian di bawah hanya catatan historis; helper `applyCurrentNsPriorityStyleIfNeeded` dsb. tidak ada lagi di `display.html`.
+
+User request "antrian dan dokter poli 50:50", dokter poli terlihat jelas dari jauh. Layout final di `display.html` (historis):
 - **50% kiri (Fokus)**: Informasi Dokter Poli (header **sticky** "Informasi Dokter Poli" BESAR, slide 1 kartu fokus dokter poli + indikator dot, mini cards lain di bawahnya).
 - **50% kanan**: Antrian Nurse Station (kartu "Sedang Dipanggil" besar + daftar menunggu).
 
@@ -534,6 +536,8 @@ Alur aktif: **kiosk ambil nomor (`mesin-antrian.html` → `mesin-poliklinik.html
 
 **Modul lama yang TIDAK dipakai di mode queue-only (dibiarkan di repo, jangan dihapus tanpa permintaan eksplisit):** form pendaftaran, cetak stiker/wristband/UGD/slip, general consent, triase UGD, assessment UGD, dashboard perawat/dokter/poli, nurse station dashboard, rekap/export, poli doctor settings beserta `assets/js/ugd-assessment.js`, `assets/js/perawat-dashboard.js`, `assets/js/dokter-dashboard.js`, `assets/js/poli-dashboard.js`, `assets/js/nurse-station-dashboard.js`, `assets/js/poli-doctor-settings.js`.
 
+> **2026-12-29:** `index.html` tidak lagi memuat CSS/JS modul mati tersebut (kecuali `poli-dashboard.*`, `poli-doctor-settings.*`, `simami-config.js` yang masih dimuat `defer` untuk role `petugas_poli`); file tetap ada di repo. Lihat §15M.
+
 **Verifikasi 2026-12-22:** uji headless panel `index.html` (role `admin_pendaftaran` loket A & `admin_farmasi` loket 1; 1366×768 & 1080×1976) **144/144 lolos** — form tersembunyi, statistik 1:1 dengan `antrian`, Panggil Prioritas/Next Prioritas/Next/Panggil Ulang/Lewati, tiket kiosk `A-003` bisa dipanggil, tanpa alert/console error. Uji suara display (temp copy, file asli tidak disentuh) **34/34 lolos** — announce hanya untuk `dipanggil`, tidak dobel saat poll, berulang saat `waktu_panggil` berubah, status `selesai`/`batal`/`menunggu` diabaikan, isolasi mode `FARMASI`/`POLIKLINIK`/`ALL`, toggle suara OFF/ON. `buildQueueSequence` untuk `A-001`, `B-002`, `F-001` (loket A/B/C/FARMASI_1/FARMASI_2) semua file ada di `assets/sound/**`. `node --check` inline script `index.html` dan 3 halaman kiosk: 0 error. Uji ulang UI 2026-12-22 (14 kasus headless, 1366×768 / 1080×1976 / 768×1024 / 390×844, role `admin_pendaftaran` A & `admin_farmasi` 1): grid tombol kotak sesuai breakpoint, `min-h` 76px, `#nextPrioritasBtn` `display:none` saat nonaktif dan baris penuh saat prioritas aktif, copy baru tampil, tanpa overflow horizontal / console error aplikasi.
 
 ### K. Kartu Buku Tamu di kiosk (2026-12-22)
@@ -585,26 +589,72 @@ Nilai: `kategori_obat` = `RACIKAN` / `NON_RACIKAN`; `progres_obat` = `MENUNGGU` 
 - Baris `status=dipanggil` (berlabel) ditempel di **atas kolom SIAP** dengan highlight hijau muda (class `farmasi-called-card`, label "Dipanggil"); baris SIAP non-called di bawahnya. Kartu hanya menampilkan nomor + label status; **nama pasien tidak ditampilkan**.
 - Baris tanpa `kategori_obat` (belum diinput) disembunyikan dari display.
 - Maksimal **8** nomor antrean per kolom; sisa berotasi otomatis tiap 10 detik memakai bucket waktu deterministik (`Math.floor(Date.now()/10000) % waiting.length`). Di kolom SIAP, baris called diprioritaskan lalu sisa slot diisi baris SIAP aktif yang berotasi. Konstanta `FARMASI_DISPLAY_MAX_WAITING = 8`, `FARMASI_DISPLAY_ROTATION_MS = 10000`.
-- Tema terang khusus Farmasi (`.farmasi-light` + `body.farmasi-mode`): latar gradasi biru muda → putih, kartu kolom putih dengan border biru muda dan teks biru tua, highlight called hijau muda. Berlaku di mode fokus FARMASI dan blok Farmasi mode ALL; blok Poliklinik/Nurse Station tidak diubah.
+- Tema terang khusus Farmasi (`.farmasi-light` + `body.farmasi-mode`): latar gradasi biru muda → putih, kartu kolom putih dengan border biru muda dan teks biru tua, highlight called hijau muda. Berlaku di mode fokus FARMASI dan blok Farmasi mode ALL; blok Poliklinik tidak diubah.
 - Header utama ringkas: teks "SIM-AMI" dan "Display Antrean" dihapus; tetap ada nama RSUD, tanggal/jam (`#displayDateTime`), status sinkron, tombol suara, sesi, dan logout. Header kolom juga ringkas.
-- Mode fokus FARMASI membuat `#focusedCurrentPanel` lebar penuh (`lg:w-full`) bertema terang, mengisi tinggi layar dari bawah header sampai bawah viewport tanpa scroll/terpotong (`body.farmasi-mode #displayAppShell:not(.hidden)` dikunci `display:flex; flex-direction:column; height:100vh; overflow:hidden`, `#focusedDisplay` tetap `h-[calc(100vh-96px)] lg:h-[calc(100vh-48px)]` di luar mode Farmasi dan `body.farmasi-mode #focusedDisplay { flex:1 1 0%; min-height:0 }`, `#focusedCurrentPanel` `height:100%`, `#focusedFarmasiDual` flex column `height:100%`, grid & kolom `flex-1 min-h-0`, kartu menyesuaikan tinggi tersedia, maksimal 8 kartu muat), judul "FARMASI" di atas kolom dihapus dan padding panel dibuat tipis (`p-2 md:p-3`) agar kolom lebih lebar/tinggi, serta menyembunyikan `#focusedNextPanel`. Semua aturan layout flex shell dibatasi ke `body.farmasi-mode` agar mode fokus Poliklinik/Nurse Station/single tetap memakai layout asli (panel kiri 2/3 + kanan 1/3 mengisi tinggi `#focusedDisplay`).
+- Mode fokus FARMASI membuat `#focusedCurrentPanel` lebar penuh (`lg:w-full`) bertema terang, mengisi tinggi layar dari bawah header sampai bawah viewport tanpa scroll/terpotong (`body.farmasi-mode #displayAppShell:not(.hidden)` dikunci `display:flex; flex-direction:column; height:100vh; overflow:hidden`, `#focusedDisplay` tetap `h-[calc(100vh-96px)] lg:h-[calc(100vh-48px)]` di luar mode Farmasi dan `body.farmasi-mode #focusedDisplay { flex:1 1 0%; min-height:0 }`, `#focusedCurrentPanel` `height:100%`, `#focusedFarmasiDual` flex column `height:100%`, grid & kolom `flex-1 min-h-0`, kartu menyesuaikan tinggi tersedia, maksimal 8 kartu muat), judul "FARMASI" di atas kolom dihapus dan padding panel dibuat tipis (`p-2 md:p-3`) agar kolom lebih lebar/tinggi, serta menyembunyikan `#focusedNextPanel`. Semua aturan layout flex shell dibatasi ke `body.farmasi-mode` agar mode fokus Poliklinik/single tetap memakai layout asli (panel kiri 2/3 + kanan 1/3 mengisi tinggi `#focusedDisplay`).
 - ID daftar kolom: mode ALL `farmasiMenungguList`, `farmasiNonRacikanList`, `farmasiRacikanList`, `farmasiSiapList`; mode fokus `focusedFarmasiMenungguList`, `focusedFarmasiNonRacikanList`, `focusedFarmasiRacikanList`, `focusedFarmasiSiapList`.
 - Jika kolom DB belum ada: query utama gagal → fallback select tanpa `kategori_obat,progres_obat` (`farmasiQueueColumnsAvailable=false`), keempat kolom Farmasi kosong ("Belum ada antrean."). Panel `index.html` menampilkan alert migrasi dan menyembunyikan input/tombol panggil.
 
 **Suara & isolasi unit (JANGAN diubah tanpa cek ulang):**
 - Farmasi memanggil `announceFarmasi` dengan `loketTujuan = ''`. Urutan suara Farmasi (khusus cabang `unit === 'FARMASI'` di `buildQueueSequence`): nada → **Perhatian** → **Nomor Antrian** → **Farmasi** → huruf F → angka antrean → (Prioritas bila ada) → **Menuju Loket → 1** — terdengar "Perhatian, Nomor Antrean Farmasi F-001, Menuju Loket 1". Fallback text `Perhatian. Nomor antrean Farmasi ${spokenCode}. Menuju Loket 1.`. Poliklinik tidak diubah: nada → Perhatian → Nomor Antrian → huruf A/B/C → angka → (Prioritas) → Menuju Loket → huruf loket (via `getLoketTokens(loketTujuan, unit)`); `assets/sound/**` tidak diubah. Cache-buster `js/queue-sound.js?v=20261229-farmasi-loket-1` di `display.html`.
-- `announceNewCalls` memakai key terisolasi: `prefix + 'FARMASI:CALL'` untuk Farmasi, `prefix + 'POLIKLINIK:A/B/C'` untuk Poliklinik, `prefix + 'NURSE_STATION:CALL:*'` untuk NS; `prefix` dari `announcementKeyPrefix()` (`FARMASI:` / `POLIKLINIK:` / `ALL:`). Display FARMASI hanya mengumumkan derau FARMASI; display POLIKLINIK hanya Poliklinik; mode ALL mengumumkan keduanya dengan prefix `ALL:`.
+- `announceNewCalls` memakai key terisolasi: `prefix + 'FARMASI:CALL'` untuk Farmasi, `prefix + 'POLIKLINIK:A/B/C'` untuk Poliklinik; `prefix` dari `announcementKeyPrefix()` (`FARMASI:` / `POLIKLINIK:` / `ALL:`). Display FARMASI hanya mengumumkan derau FARMASI; display POLIKLINIK hanya Poliklinik; mode ALL mengumumkan keduanya dengan prefix `ALL:`.
 - Signature anti-duplikasi tetap per key + `waktu_panggil`; panggilan yang sama tidak diumumkan ulang saat polling/fokus.
 
 **Callout nomor panggilan layar penuh (2026-12-29):**
-- Overlay `#callAnnouncementOverlay` (`position: fixed; inset: 0; z-index: 90; pointer-events: none`), di luar `#displayAppShell`, default `opacity:0; visibility:hidden`. Isi kartu `#callAnnouncementCard`: pill `PANGGILAN` + badge unit (`FARMASI`/`POLIKLINIK`/`NURSE STATION`) satu baris, nomor raksasa (`font-size: clamp(4rem, min(24vw, 42vh), 34rem)`), badge loket (`Loket 1` untuk Farmasi; `Loket A/B/C` untuk Poliklinik via `queueLoketUtils.formatLabel`; `Loket 1/2` untuk Nurse Station).
-- Tema mengikuti unit: `.callout-light` untuk Farmasi (latar sky/putih, nomor `#0c4a6e`), `.callout-dark` untuk Poliklinik/Nurse Station (latar navy, nomor `#fde68a`).
+- Overlay `#callAnnouncementOverlay` (`position: fixed; inset: 0; z-index: 90; pointer-events: none`), di luar `#displayAppShell`, default `opacity:0; visibility:hidden`. Isi kartu `#callAnnouncementCard`: pill `PANGGILAN` + badge unit (`FARMASI`/`POLIKLINIK`) satu baris, nomor raksasa (`font-size: clamp(4rem, min(24vw, 42vh), 34rem)`), badge loket (`Loket 1` untuk Farmasi; `Loket A/B/C` untuk Poliklinik via `queueLoketUtils.formatLabel`).
+- Tema mengikuti unit: `.callout-light` untuk Farmasi (latar sky/putih, nomor `#0c4a6e`), `.callout-dark` untuk Poliklinik (latar navy, nomor `#fde68a`).
 - Ditampilkan di `drainSpeechQueue()` tepat sebelum audio/TTS pengumuman diputar; disembunyikan di `finally` saat Promise audio selesai (+ safety timeout 15 detik), saat suara dimatikan (`setSoundEnabled(false)`), dan saat `stopDisplayRuntime()`/logout. Animasi hanya `opacity` + `transform: scale` (tanpa blur, tanpa loop JS/rAF/polling tambahan). Panggilan berurutan (mis. mode ALL) otomatis berganti nomor/tema satu per satu karena antrean `speechQueue`.
 - Tidak mengubah payload suara, `js/queue-sound.js`, urutan Poliklinik, atau layout display di belakang overlay.
 
 **Tidak diubah:** `mesin-farmasi.html`, `mesin-poliklinik.html`, `mesin-antrian.html`, `assets/js/queue-loket-utils.js`, `assets/sound/**`, `DISPLAY_BUILD_VERSION` di `display.html`.
 
 **Verifikasi 2026-12-29:** harness headless Chrome/CDP (folder temp, Supabase di-mock, `js/queue-sound.js` di-stub untuk display) **176/176 lolos** — display FARMASI fokus (4 kolom MENUNGGU/OBAT NON RACIKAN/OBAT RACIKAN/SIAP, called F-004 menempel di atas SIAP dengan highlight `farmasi-called-card`, nama & baris tanpa label tersembunyi, tanpa teks/audio loket, tema terang, header tanpa "SIM-AMI"/"Display Antrean" + tanggal/jam, grid & 4 kolom mengisi penuh lebar/tinggi layar tanpa scroll/terpotong pada 1920×1080, 1366×768, dan viewport harness, 8 kartu muat dalam kolom), callout panggilan (Farmasi: overlay fixed menutup layar, `PANGGILAN` + `FARMASI` + `F-004` + `Loket 1`, tema terang, font nomor ≥ 0,28×sisi pendek viewport, kartu muat & di tengah, tersembunyi lagi setelah audio selesai, display kembali normal; Poliklinik: tema gelap, `A-001` + `Loket A`, hanya `announcePoliklinik`, panel 2/3+1/3 tetap utuh; ALL: Farmasi lalu Poliklinik berurutan tanpa menumpuk), display POLIKLINIK (regresi, tidak menerima suara Farmasi, panel kiri 2/3 + kanan 1/3 kembali mengisi tinggi layar dari bawah header sampai bawah viewport tanpa menyusut), mode ALL (blok Farmasi 4 kolom bertema terang + Poliklinik + key `ALL:`), rotasi 8 baris / 10 detik, fallback kolom DB belum ada (4 kolom kosong), fallback text suara Farmasi `Perhatian. Nomor antrean Farmasi F nol nol empat. Menuju Loket 1.` + fallback text Poliklinik tetap tidak memuat Farmasi/Loket 1, panel Farmasi 1 (header `Petugas`/`Penyerahan`/Unit `FARMASI`, loket & Akses/Mode tersembunyi, grid 2+1, input nama/kategori, simpan, ubah progres, guard tombol panggil, warna tombol progres Menunggu/Proses/Siap berbeda), panel Farmasi 2 (header `Petugas`/`Pengambilan`/Loket `Loket 1`/Unit `FARMASI`, Akses/Mode tersembunyi, grid 3+1, Panggil hanya untuk SIAP, auto-`selesai` panggilan sebelumnya, Panggil Ulang, Selesai, Batalkan tanpa perubahan label saat/sesudah proses, ubah progres), boot akun Farmasi tanpa kilasan kartu Poliklinik (query peek nomor ditunda), kondisi kolom belum ada, dan regresi panel Poliklinik (header identitas 3+3 utuh). Semua alur tanpa alert tak terduga / error console. Cek sintaks inline script: `index.html` 1 blok, `display.html` 2 blok, `js/queue-sound.js` — 0 error. Kontrak engine suara asli (`buildQueueSequence` di VM): payload Farmasi `F-001` `loketTujuan:''` → urutan `nada → Perhatian → Nomor Antrian → Farmasi → F → 0/0/1 → Menuju Loket → 1` (kata `Farmasi` sebelum huruf F, tanpa huruf loket di akhir); snapshot sebelum perubahan membuktikan urutan Poliklinik identik untuk `A-001` loket A, `A-012` loket B, `A-100` prioritas loket C, `P-005` loket A, dan `A-003` tanpa loket (tetap diakhiri `Menuju Loket` + huruf loket A/B/C).
+
+### M. Optimasi beban `index.html` (2026-12-29)
+
+Tujuan: login/dashboard role antrean (Farmasi 1/2, Petugas Pendaftaran) tidak lagi menarik modul mati; perilaku suara/alur/tampilan tidak berubah.
+
+**Perubahan di `index.html`:**
+- Head hanya memuat Tailwind CDN, Supabase JS, `app.css`, `poli-dashboard.css`, `poli-doctor-settings.css`, `print.css`. `JsBarcode` & `xlsx` dihapus dari head dan dimuat on-demand lewat `ensureScript(key)`; `drawBarcode()` dipakai `populateBarcodeTemplate`/`populateWristbandTemplate`, `triggerPatientPrint()` memuat `jsbarcode` dulu sebelum cetak, `r_exportExcel()` memuat `xlsx` dulu. File lib di repo tidak diubah.
+- CSS modul mati dihapus dari load: `general-consent.css`, `triase-ugd.css`, `ugd-assessment.css`, `perawat-dashboard.css`, `dokter-dashboard.css`, `nurse-station-dashboard.css`, `assessment.css`, `assessment-print.css`. File tetap di repo.
+- JS modul mati dihapus dari load: `ugd-assessment.js`, `assessment-schemas.js`, `assessment-engine.js`, `perawat-dashboard.js`, `dokter-dashboard.js`, `nurse-station-dashboard.js`. Semua pemanggilan inline sudah guarded (`typeof window.create* === 'function'` / optional chaining), jadi modul yang tidak dimuat tidak error. File tetap di repo.
+- Script lokal tersisa (`utils.js`, `queue-loket-utils.js`, `simami-config.js`, `poli-dashboard.js`, `poli-doctor-settings.js`) memakai `defer`.
+- `detectDashboardColumns()` baru: 3 deteksi kolom antrean (`detectQueueRoutingColumns`, `detectQueueProcessingColumns`, `detectFarmasiQueueColumns`) paralel dan selalu dijalankan; untuk role antrean (`isFarmasiControlRole()`/`isPendaftaranRole()`) 15 deteksi kolom pasien + `detectTriaseUgdDraftsTable` dilewati; role lain menjalankan semuanya paralel + `syncPatientEditOptionLists()`. Tiap task punya `.catch()` agar satu kegagalan tidak menggagalkan login. Dipanggil dari `login()` dan `bootstrap()` menggantikan 18 `await` berurutan.
+- `initForm()` dilewati untuk role antrean; `loadQueueControls()` dan `refreshStats()` dijalankan paralel (`Promise.all`); `r_reloadToFirstPage()` hanya jika `#viewRekap` terlihat.
+- `showView`, `applyRolePresentation`, label tombol, header identitas Farmasi, warna progres, dan alur panggil tidak diubah. `display.html`, `js/queue-sound.js`, `assets/sound/**`, dan halaman kiosk tidak disentuh pada optimasi ini.
+
+**Hasil ukur (Chrome headless mock, fixture `idx-f1`, 1366x900, sebelum vs sesudah):**
+
+| Metrik | Sebelum | Sesudah |
+|---|---|---|
+| Request | 32 | **12** |
+| Total resource | 1441 KB | **560 KB** |
+| Script | 833 KB | **472 KB** |
+| CSS | 224 KB | **49 KB** |
+| CSS rules | 1357 | **525** |
+| DOM nodes | 2355 | **2024** |
+| Waktu ke dashboard | ~1780 ms | **~845 ms** |
+
+**Verifikasi 2026-12-29:** cek sintaks inline (`vm.Script`) `index.html` 1 blok & `display.html` 2 blok: OK; harness headless Chrome/CDP yang sama **176/176 lolos** (Farmasi 1/2, Poliklinik, missing columns, display callout/suara). Catatan: jalur `login()` hanya dicek sintaks + penalaran; harness memakai `bootstrap()` sesi tersimpan.
+
+**Belum dikerjakan (opsional, risiko lebih tinggi):** memangkas DOM mati (rekap/pendaftaran/consent/triase/print template ±100 KB di tail) dan inline JS mati (±684 KB), serta mengganti Tailwind Play CDN dengan CSS statis. Lakukan bertahap dengan harness yang sama bila diperlukan.
+
+### N. Cleanup Nurse Station dari `display.html` (2026-12-29)
+
+Latar: user masih melihat pilihan Nurse Station di modal display dan menemukan bug background modal. Display kini murni untuk **Farmasi & Poliklinik** saja.
+
+**Yang dihapus dari `display.html`:**
+- Markup: tombol unit header `data-unit="NURSE_STATION"`, tombol modal `#displayPickNurseStationBtn`, panel `#focusedNurseStationPanel` (termasuk `#focusedDoctor*`), kartu `#nsDualLoketRow` (`#nsLoket1*`/`#nsLoket2*`), `#focusedCurrentNurseCard` (`#focusedCurrentNurse*`).
+- CSS: `.nurse-doctor-spotlight`, `.nurse-doctor-mini-card.is-active`.
+- JS: seluruh helper/rotasi/announce NS — `normalizeNsQueueNo`, `isNsPriorityQueue`, `normalizeNsData`, `normalizeBatalBerobatPayload`, `isCancelledRow`, `DEFAULT_NURSE_DOCTOR_ROWS`, `getDefaultDoctorRows`, `mergeDoctorRows`, `poliLogoSvg`, `statusIconSvg`, `nurseDoctorStatusClass`, `stopNurseDoctorRotation`, `nurseDoctorSignature`, `formatNurseDoctorUpdatedAt`, `renderNurseDoctorRotationFrame`, `startNurseDoctorRotation`, `renderNurseDoctorCards`, `renderNurseStationDisplay`, `buildNurseQueueSignature`, `loadNurseStationDisplay`, `buildNurseStationAnnouncementSignature`, `buildNurseDoctorSignature`, `buildNurseStationAnnouncementText`, `announceNewNurseStationCalls`, variabel `lastNurse*`/`nurseDoctorRotation*`.
+- Cabang NS dihapus dari `normalizeDisplayUnit`, `unitNames`, `formatCalloutUnitLabel`, `formatCalloutLoketLabel`, `drainSpeechQueue`, `buildAnnouncementText`, `buildAnnouncementPayload`, `announcementKeyPrefix`, `renderFocusedPoliklinikDual`, `renderFocusedFarmasiDual`, `setSectionVisibility`, `renderFocusedQueue`, `loadAntrian`, `subscribeToRealtime` (channel kini hanya `antrian`), listener `displayPickNurseStationBtn`.
+- URL lama `?unit=NURSE_STATION`/`NURSESTATION` gagal di `normalizeDisplayUnit` → fallback ke modal pilih display (`showDisplayUnitPicker()`) dan parameter `unit` dihapus dari URL.
+
+**Bug diperbaiki:** `showDisplayUnitPicker()` tidak memanggil `setSectionVisibility()` setelah `selectedUnit = 'ALL'`, sehingga background di belakang modal bisa menampilkan panel focused lama (mis. sisa NS dari sesi/URL sebelumnya) alih-alih tampilan ALL. Kini `selectedUnit = 'ALL'` diikuti `setSectionVisibility()`.
+
+**Sengaja tidak diubah:** `DISPLAY_BUILD_VERSION` (bump memicu `clearDisplayAuthStorage()` dan memaksa logout akun display), `js/queue-sound.js` (fungsi `announceNurseStation` masih ada di engine), `assets/js/queue-loket-utils.js`, `assets/sound/**`, halaman kiosk, DB schema. Label `NS_1`/`NS_2`, `C-`/`P-` tetap di catatan lama/engine tapi tidak dipanggil `display.html`.
+
+**Verifikasi 2026-12-29:** `display.html` cek sintaks inline 2 blok OK; nol kemunculan `NURSE_STATION`/`Nurse`/`nurse`/`NS_`/`displayPickNurseStationBtn`; harness `runner.mjs` **176/176 lolos**; skrip baru `verify-ns-cleanup.mjs` (headless Chrome/CDP, fixture `disp-farmasi`) **13/13 lolos** — modal hanya Farmasi + Poliklinik, tidak ada tombol/teks/unit NS, background modal bersih (ALL), `?unit=NURSE_STATION` fallback ke modal + param dihapus, klik Farmasi fokus normal, `?unit=POLIKLINIK` fokus normal, tanpa error console.
 
 ---
 
