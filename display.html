@@ -136,10 +136,10 @@
 
         .farmasi-col-title {
             color: #075985;
-        }
-
-        .farmasi-col-sub {
-            color: #0284c7;
+            font-size: clamp(1.05rem, 1.35vw, 1.7rem);
+            line-height: 1.05;
+            letter-spacing: 0.07em;
+            text-wrap: balance;
         }
 
         .farmasi-card {
@@ -201,16 +201,17 @@
 
         .farmasi-grid--focused .farmasi-col-header {
             flex: 0 0 auto;
-            padding-top: 0.65rem;
-            padding-bottom: 0.65rem;
+            padding-top: 0.85rem;
+            padding-bottom: 0.85rem;
         }
 
         .farmasi-grid--focused .farmasi-col-title {
-            font-size: clamp(0.95rem, 1.1vw, 1.35rem);
-        }
-
-        .farmasi-grid--focused .farmasi-col-sub {
-            font-size: clamp(0.65rem, 0.75vw, 0.85rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.1em;
+            font-size: clamp(1.5rem, 2.05vw, 2.6rem);
+            letter-spacing: 0.06em;
         }
 
         .farmasi-grid--focused .farmasi-col-list {
@@ -363,13 +364,44 @@
             background: #10b981;
             color: #052e16;
         }
+        #callAnnouncementOverlay.callout-dark #callAnnouncementCard {
+            width: min(94vw, 1800px);
+            padding-left: clamp(1.25rem, 4vw, 4rem);
+            padding-right: clamp(1.25rem, 4vw, 4rem);
+        }
         #callAnnouncementOverlay.callout-dark .callout-number {
-            color: #fde68a;
+            font-size: clamp(4.75rem, min(28vw, 50vh), 40rem);
+            color: #e0f2fe;
+        }
+        #callAnnouncementOverlay.callout-priority {
+            background: linear-gradient(160deg, #451a03 0%, #78350f 45%, #b45309 100%);
+        }
+        #callAnnouncementOverlay.callout-priority #callAnnouncementCard {
+            background: rgba(69, 26, 3, 0.62);
+            border: 2px solid rgba(253, 224, 71, 0.65);
+            box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.65);
+        }
+        #callAnnouncementOverlay.callout-priority .callout-pill {
+            background: linear-gradient(135deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+            color: #451a03;
+        }
+        #callAnnouncementOverlay.callout-priority .callout-unit,
+        #callAnnouncementOverlay.callout-priority .callout-loket {
+            background: rgba(253, 224, 71, 0.2);
+            color: #fef3c7;
+            border: 1px solid rgba(253, 224, 71, 0.55);
+        }
+        #callAnnouncementOverlay.callout-priority .callout-number {
+            background-image: linear-gradient(135deg, #fffbeb 0%, #fde68a 35%, #fbbf24 70%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 6px 24px rgba(245, 158, 11, 0.35));
         }
     </style>
     <script src="assets/js/queue-loket-utils.js"></script>
     <!-- Sistem Suara Antrian -->
-    <script src="js/queue-sound.js?v=20261229-farmasi-loket-1"></script>
+    <script src="js/queue-sound.js?v=20261229-farmasi-loket-2"></script>
 </head>
 <body class="bg-gradient-to-br from-emerald-950 to-blue-950 min-h-screen antialiased">
     <div id="displayAuthScreen" class="min-h-screen px-4 py-5 md:px-8 md:py-8">
@@ -483,30 +515,26 @@
             <div class="p-4 md:p-5">
                 <div class="farmasi-grid">
                     <div class="farmasi-col flex min-h-[160px] flex-col overflow-hidden rounded-2xl">
-                        <div class="farmasi-col-header border-b px-2.5 py-2 text-center">
-                            <div class="farmasi-col-title text-[11px] md:text-xs font-black uppercase tracking-[0.12em] leading-tight">Menunggu</div>
-                            <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.1em]">Antrean</div>
+                        <div class="farmasi-col-header border-b px-2.5 py-3 text-center">
+                            <div class="farmasi-col-title font-black uppercase">Menunggu</div>
                         </div>
                         <div id="farmasiMenungguList" class="flex-1 space-y-1.5 p-2"></div>
                     </div>
                     <div class="farmasi-col flex min-h-[160px] flex-col overflow-hidden rounded-2xl">
-                        <div class="farmasi-col-header border-b px-2.5 py-2 text-center">
-                            <div class="farmasi-col-title text-[11px] md:text-xs font-black uppercase tracking-[0.12em] leading-tight">Obat Non Racikan</div>
-                            <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.1em]">Sedang Disiapkan</div>
+                        <div class="farmasi-col-header border-b px-2.5 py-3 text-center">
+                            <div class="farmasi-col-title font-black uppercase">Obat Non Racikan</div>
                         </div>
                         <div id="farmasiNonRacikanList" class="flex-1 space-y-1.5 p-2"></div>
                     </div>
                     <div class="farmasi-col flex min-h-[160px] flex-col overflow-hidden rounded-2xl">
-                        <div class="farmasi-col-header border-b px-2.5 py-2 text-center">
-                            <div class="farmasi-col-title text-[11px] md:text-xs font-black uppercase tracking-[0.12em] leading-tight">Obat Racikan</div>
-                            <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.1em]">Sedang Diracik</div>
+                        <div class="farmasi-col-header border-b px-2.5 py-3 text-center">
+                            <div class="farmasi-col-title font-black uppercase">Obat Racikan</div>
                         </div>
                         <div id="farmasiRacikanList" class="flex-1 space-y-1.5 p-2"></div>
                     </div>
                     <div class="farmasi-col flex min-h-[160px] flex-col overflow-hidden rounded-2xl">
-                        <div class="farmasi-col-header border-b px-2.5 py-2 text-center">
-                            <div class="farmasi-col-title text-[11px] md:text-xs font-black uppercase tracking-[0.12em] leading-tight">Siap</div>
-                            <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.1em]">Siap Diambil</div>
+                        <div class="farmasi-col-header border-b px-2.5 py-3 text-center">
+                            <div class="farmasi-col-title font-black uppercase">Siap</div>
                         </div>
                         <div id="farmasiSiapList" class="flex-1 space-y-1.5 p-2"></div>
                     </div>
@@ -566,29 +594,25 @@
                     <div class="farmasi-grid farmasi-grid--focused">
                         <div class="farmasi-col flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
                             <div class="farmasi-col-header shrink-0 border-b px-3 py-2 text-center">
-                                <div class="farmasi-col-title text-xs md:text-sm font-black uppercase tracking-[0.14em] leading-tight">Menunggu</div>
-                                <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.12em]">Antrean</div>
+                                <div class="farmasi-col-title font-black uppercase">Menunggu</div>
                             </div>
                             <div id="focusedFarmasiMenungguList" class="farmasi-col-list flex-1 min-h-0"></div>
                         </div>
                         <div class="farmasi-col flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
                             <div class="farmasi-col-header shrink-0 border-b px-3 py-2 text-center">
-                                <div class="farmasi-col-title text-xs md:text-sm font-black uppercase tracking-[0.14em] leading-tight">Obat Non Racikan</div>
-                                <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.12em]">Sedang Disiapkan</div>
+                                <div class="farmasi-col-title font-black uppercase">Obat Non Racikan</div>
                             </div>
                             <div id="focusedFarmasiNonRacikanList" class="farmasi-col-list flex-1 min-h-0"></div>
                         </div>
                         <div class="farmasi-col flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
                             <div class="farmasi-col-header shrink-0 border-b px-3 py-2 text-center">
-                                <div class="farmasi-col-title text-xs md:text-sm font-black uppercase tracking-[0.14em] leading-tight">Obat Racikan</div>
-                                <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.12em]">Sedang Diracik</div>
+                                <div class="farmasi-col-title font-black uppercase">Obat Racikan</div>
                             </div>
                             <div id="focusedFarmasiRacikanList" class="farmasi-col-list flex-1 min-h-0"></div>
                         </div>
                         <div class="farmasi-col flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
                             <div class="farmasi-col-header shrink-0 border-b px-3 py-2 text-center">
-                                <div class="farmasi-col-title text-xs md:text-sm font-black uppercase tracking-[0.14em] leading-tight">Siap</div>
-                                <div class="farmasi-col-sub text-[10px] font-bold uppercase tracking-[0.12em]">Siap Diambil</div>
+                                <div class="farmasi-col-title font-black uppercase">Siap</div>
                             </div>
                             <div id="focusedFarmasiSiapList" class="farmasi-col-list flex-1 min-h-0"></div>
                         </div>
@@ -633,11 +657,11 @@
     <div id="callAnnouncementOverlay" aria-hidden="true">
         <div id="callAnnouncementCard">
             <div class="callout-top">
-                <span class="callout-pill">PANGGILAN</span>
+                <span id="callAnnouncementPill" class="callout-pill">PANGGILAN</span>
                 <span id="callAnnouncementUnit" class="callout-unit">FARMASI</span>
             </div>
             <div id="callAnnouncementNumber" class="callout-number">-</div>
-            <div id="callAnnouncementLoket" class="callout-loket">LOKET 1</div>
+            <div id="callAnnouncementLoket" class="callout-loket">LOKET 2</div>
         </div>
     </div>
 
@@ -667,6 +691,7 @@
                 const displayPickFarmasiBtn = document.getElementById('displayPickFarmasiBtn');
                 const displayPickPoliklinikBtn = document.getElementById('displayPickPoliklinikBtn');
                 const callAnnouncementOverlay = document.getElementById('callAnnouncementOverlay');
+                const callAnnouncementPill = document.getElementById('callAnnouncementPill');
                 const callAnnouncementUnit = document.getElementById('callAnnouncementUnit');
                 const callAnnouncementNumber = document.getElementById('callAnnouncementNumber');
                 const callAnnouncementLoket = document.getElementById('callAnnouncementLoket');
@@ -682,11 +707,27 @@
                 let displayRefreshIntervalId = null;
                 let pendingLoadAntrianTimer = null;
                 let lastLoadAntrianAt = 0;
+                let displayRuntimeActive = false;
+                let displayRuntimeEpoch = 0;
                 let farmasiQueueColumnsAvailable = true;
                 const FARMASI_DISPLAY_MAX_WAITING = 8;
                 const FARMASI_DISPLAY_ROTATION_MS = 10000;
 
+                function isDisplayRuntimeLive() {
+                    if (!displayAccessGranted || !displayRuntimeActive) return false;
+                    if (displayUnitPickerOverlay && !displayUnitPickerOverlay.classList.contains('hidden')) return false;
+                    return true;
+                }
+
+                function isAnnouncementAllowedForCurrentUnit(unit) {
+                    const current = String(selectedUnit || 'ALL').trim().toUpperCase();
+                    if (current === 'ALL') return true;
+                    const value = String(unit || '').trim().toUpperCase();
+                    return !value || value === current;
+                }
+
                 function scheduleLoadAntrian(force = false) {
+                    if (!isDisplayRuntimeLive()) return;
                     if (pendingLoadAntrianTimer) {
                         window.clearTimeout(pendingLoadAntrianTimer);
                         pendingLoadAntrianTimer = null;
@@ -697,6 +738,7 @@
                     const delay = elapsed >= minGapMs ? 0 : (minGapMs - elapsed);
                     pendingLoadAntrianTimer = window.setTimeout(() => {
                         pendingLoadAntrianTimer = null;
+                        if (!isDisplayRuntimeLive()) return;
                         lastLoadAntrianAt = Date.now();
                         loadAntrian();
                     }, delay);
@@ -755,6 +797,7 @@
                     if (!normalized || normalized === 'ALL') return false;
                     displayLockedUnit = normalized;
                     selectedUnit = normalized;
+                    resetAnnouncementPlayback();
                     hideDisplayUnitPicker();
                     setUnitButtonsVisible(false);
                     setSectionVisibility();
@@ -845,6 +888,9 @@
                 }
 
                 async function stopDisplayRuntime() {
+                    displayRuntimeActive = false;
+                    displayRuntimeEpoch += 1;
+                    resetAnnouncementPlayback();
                     if (displayRealtimeChannel) {
                         try {
                             await supabaseClient.removeChannel(displayRealtimeChannel);
@@ -861,17 +907,18 @@
                         pendingLoadAntrianTimer = null;
                     }
 
-                    speechQueue.length = 0;
-                    speechBusy = false;
-                    hideCallAnnouncement();
                     setSyncStatus('Sinkron: login diperlukan', 'ok');
                 }
 
                 async function startDisplayRuntime() {
                     if (!displayAccessGranted) return;
+                    displayRuntimeActive = true;
+                    displayRuntimeEpoch += 1;
+                    resetAnnouncementPlayback();
                     setSectionVisibility();
                     lastLoadAntrianAt = Date.now();
                     await loadAntrian();
+                    if (!displayRuntimeActive) return;
                     subscribeToRealtime();
                     if (!displayRefreshIntervalId) {
                         displayRefreshIntervalId = window.setInterval(() => scheduleLoadAntrian(true), 5000);
@@ -1143,6 +1190,7 @@
                 let soundEnabled = false;
                 let audioContext = null;
                 let speechBusy = false;
+                let drainToken = 0;
                 const speechQueue = [];
                 const DEFAULT_CHIME_URL = new URL('assets/sound/00-opening/nada.mp3', window.location.href).toString();
                 
@@ -1491,7 +1539,7 @@
 
                 function formatCalloutLoketLabel(item) {
                     const unit = String(item?.unit || '').trim().toUpperCase();
-                    if (unit === 'FARMASI') return 'Loket 1';
+                    if (unit === 'FARMASI') return 'Loket 2';
                     const code = String(item?.loketTujuan || '').trim().toUpperCase();
                     if (!code) return '';
                     if (window.queueLoketUtils && typeof window.queueLoketUtils.formatLabel === 'function') {
@@ -1510,6 +1558,12 @@
                     }
                     const unit = String(item?.unit || '').trim().toUpperCase();
                     const isFarmasi = unit === 'FARMASI';
+                    const isPriority = unit === 'POLIKLINIK' && (
+                        item?.isPriority === true
+                        || String(item?.jenisPasien || '').trim().toUpperCase() === 'PRIORITAS'
+                        || noAntrian.startsWith('B-')
+                    );
+                    if (callAnnouncementPill) callAnnouncementPill.textContent = isPriority ? 'PRIORITAS' : 'PANGGILAN';
                     if (callAnnouncementUnit) callAnnouncementUnit.textContent = formatCalloutUnitLabel(unit);
                     if (callAnnouncementNumber) callAnnouncementNumber.textContent = noAntrian;
                     const loketLabel = formatCalloutLoketLabel(item);
@@ -1519,6 +1573,7 @@
                     }
                     callAnnouncementOverlay.classList.toggle('callout-light', isFarmasi);
                     callAnnouncementOverlay.classList.toggle('callout-dark', !isFarmasi);
+                    callAnnouncementOverlay.classList.toggle('callout-priority', isPriority);
                     callAnnouncementOverlay.classList.add('is-visible');
                     callAnnouncementOverlay.setAttribute('aria-hidden', 'false');
                     callAnnouncementSafetyTimer = window.setTimeout(() => hideCallAnnouncement(), CALLOUT_SAFETY_MS);
@@ -1530,8 +1585,9 @@
                         callAnnouncementSafetyTimer = null;
                     }
                     if (!callAnnouncementOverlay) return;
-                    callAnnouncementOverlay.classList.remove('is-visible');
+                    callAnnouncementOverlay.classList.remove('is-visible', 'callout-priority');
                     callAnnouncementOverlay.setAttribute('aria-hidden', 'true');
+                    if (callAnnouncementPill) callAnnouncementPill.textContent = 'PANGGILAN';
                 }
 
                 function enqueueAnnouncement(payload) {
@@ -1541,6 +1597,7 @@
                         if (!safeText) return;
                         speechQueue.push(safeText);
                     } else if (payload && typeof payload === 'object' && payload.noAntrian) {
+                        if (!isAnnouncementAllowedForCurrentUnit(payload.unit)) return;
                         speechQueue.push(payload);
                     } else {
                         return;
@@ -1551,10 +1608,24 @@
                 }
 
                 let pendingDrainTimer = null;
+                function resetAnnouncementPlayback() {
+                    if (pendingDrainTimer) {
+                        window.clearTimeout(pendingDrainTimer);
+                        pendingDrainTimer = null;
+                    }
+                    drainToken += 1;
+                    speechQueue.length = 0;
+                    speechBusy = false;
+                    hideCallAnnouncement();
+                    try { window.queueSound?.stop?.(); } catch (e) {}
+                    try { window.speechSynthesis?.cancel?.(); } catch (e) {}
+                }
+
                 function scheduleDrainSpeechQueueSoon() {
                     if (pendingDrainTimer) return;
                     pendingDrainTimer = window.setTimeout(() => {
                         pendingDrainTimer = null;
+                        if (!displayRuntimeActive) return;
                         if (!speechBusy && speechQueue.length > 0) {
                             drainSpeechQueue();
                         }
@@ -1564,9 +1635,19 @@
                 async function drainSpeechQueue() {
                     if (!soundEnabled) return;
                     if (speechBusy) return;
+                    if (!displayRuntimeActive) return;
                     if (speechQueue.length === 0) return;
                     speechBusy = true;
+                    const token = ++drainToken;
                     const nextItem = speechQueue.shift();
+                    const nextUnit = nextItem && typeof nextItem === 'object' ? String(nextItem.unit || '').trim().toUpperCase() : '';
+                    if (nextUnit && !isAnnouncementAllowedForCurrentUnit(nextUnit)) {
+                        if (drainToken === token) {
+                            speechBusy = false;
+                            scheduleDrainSpeechQueueSoon();
+                        }
+                        return;
+                    }
                     const calloutItem = nextItem && typeof nextItem === 'object' && (nextItem.noAntrian || nextItem.no_antrian) ? nextItem : null;
                     if (calloutItem) showCallAnnouncement(calloutItem);
                     try {
@@ -1602,9 +1683,11 @@
                             await speakText(nextItem);
                         }
                     } finally {
-                        if (calloutItem) hideCallAnnouncement();
-                        speechBusy = false;
-                        scheduleDrainSpeechQueueSoon();
+                        if (drainToken === token) {
+                            if (calloutItem) hideCallAnnouncement();
+                            speechBusy = false;
+                            scheduleDrainSpeechQueueSoon();
+                        }
                     }
                 }
 
@@ -1650,7 +1733,7 @@
                         return `Perhatian. Nomor antrean ${spokenCode}. ${jalur}${loketText}`;
                     }
                     if (normalizedUnit === 'FARMASI') {
-                        return `Perhatian. Nomor antrean Farmasi ${spokenCode}. Menuju Loket 1.`;
+                        return `Perhatian. Nomor antrean Farmasi ${spokenCode}. Menuju Loket 2.`;
                     }
                     return `Perhatian. Nomor antrean ${spokenCode}.`;
                 }
@@ -1662,7 +1745,8 @@
                     const payload = {
                         unit,
                         noAntrian,
-                        jenisPasien: antreanJalurLabel(item, unit)
+                        jenisPasien: antreanJalurLabel(item, unit),
+                        isPriority: normalizedUnit === 'POLIKLINIK' && isPriorityQueue(item, 'POLIKLINIK')
                     };
                     if (normalizedUnit === 'FARMASI') {
                         payload.loketTujuan = '';
@@ -1686,12 +1770,14 @@
                     return 'ALL:';
                 }
 
-                function announceNewCalls(farmasiRows, poliklinikRows) {
+                function announceNewCalls(farmasiRows, poliklinikRows, unitSnapshot) {
                     if (!soundEnabled) return;
-                    const currentUnit = String(selectedUnit || 'ALL').trim().toUpperCase();
+                    const liveUnit = String(selectedUnit || 'ALL').trim().toUpperCase();
+                    const currentUnit = String(unitSnapshot || liveUnit).trim().toUpperCase();
+                    if (currentUnit !== liveUnit) return;
                     const allowFarmasi = currentUnit === 'ALL' || currentUnit === 'FARMASI';
                     const allowPoliklinik = currentUnit === 'ALL' || currentUnit === 'POLIKLINIK';
-                    const prefix = announcementKeyPrefix();
+                    const prefix = currentUnit + ':';
 
                     if (allowFarmasi) {
                         const farmasiCalled = farmasiActiveCalledRow(farmasiRows || []);
@@ -1934,7 +2020,7 @@
 
                     document.getElementById('focusedUnit').textContent = unitNames[unit] || unit;
                     if (focusedSingleTitle) {
-                        focusedSingleTitle.textContent = unit === 'FARMASI' ? 'Loket 1' : 'Antrian Saat Ini';
+                        focusedSingleTitle.textContent = unit === 'FARMASI' ? 'Loket 2' : 'Antrian Saat Ini';
                     }
                     document.getElementById('focusedNextTitle').textContent = 'Antrean Menunggu ' + (unit === 'FARMASI' ? 'Farmasi' : 'Poliklinik');
                     document.getElementById('focusedCurrentPanel').className = isFarmasi
@@ -2069,7 +2155,9 @@
                 }
 
                 async function loadAntrian() {
-                    if (!displayAccessGranted) return;
+                    if (!displayAccessGranted || !displayRuntimeActive) return;
+                    const loadEpoch = displayRuntimeEpoch;
+                    const unitSnapshot = String(selectedUnit || 'ALL').trim().toUpperCase();
                     try {
                         const baseSelectColumns = 'id,unit,no_antrian,nama_pasien,poli_tujuan,status,loket_tujuan,jenis_pasien,waktu_panggil,created_at';
                         let antrianData = null;
@@ -2097,6 +2185,10 @@
                             antrianError = fallbackRes.error;
                         }
 
+                        if (!isDisplayRuntimeLive() || loadEpoch !== displayRuntimeEpoch) return;
+                        const liveUnit = String(selectedUnit || 'ALL').trim().toUpperCase();
+                        if (liveUnit !== unitSnapshot) return;
+
                         if (antrianError) {
                             setSyncStatus('Sinkron gagal', 'error');
                             return;
@@ -2118,10 +2210,10 @@
                         const poliklinikRows = mergedData.filter(a => a.unit_norm === 'POLIKLINIK');
 
                         try {
-                            announceNewCalls(farmasiRows, poliklinikRows);
+                            announceNewCalls(farmasiRows, poliklinikRows, unitSnapshot);
                         } catch (_err) {}
 
-                        const currentUnit = String(selectedUnit || 'ALL').trim().toUpperCase();
+                        const currentUnit = unitSnapshot;
                         const unitAll = currentUnit === 'ALL';
                         const unitFarmasi = currentUnit === 'FARMASI';
                         const unitPoliklinik = currentUnit === 'POLIKLINIK';
@@ -2141,7 +2233,9 @@
                         const ss = now.getSeconds().toString().padStart(2, '0');
                         setSyncStatus(`Sinkron: ${hh}:${mm}:${ss} • ${todayData.length} data`, 'ok');
                     } catch (err) {
-                        setSyncStatus('Sinkron error', 'error');
+                        if (isDisplayRuntimeLive() && loadEpoch === displayRuntimeEpoch) {
+                            setSyncStatus('Sinkron error', 'error');
+                        }
                     }
                 }
 
@@ -2165,6 +2259,7 @@
                         this.classList.add('active');
                         
                         selectedUnit = this.dataset.unit;
+                        hideDisplayUnitPicker();
                         
                         if (selectedUnit === 'ALL') {
                             this.classList.add('bg-white', 'text-emerald-900');
@@ -2174,6 +2269,9 @@
 
                         this.classList.add('ring-4', 'ring-white/25');
                         
+                        resetAnnouncementPlayback();
+                        displayRuntimeActive = true;
+                        displayRuntimeEpoch += 1;
                         loadAntrian = window.loadAntrian || loadAntrian;
                         scheduleLoadAntrian(true);
                     });
